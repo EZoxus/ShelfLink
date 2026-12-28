@@ -1,0 +1,128 @@
+package app.shelflink.devicetests
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.util.Log
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import java.io.File
+import java.util.regex.Pattern
+
+/** The phone, with the app on it. Every wait fails with a screenshot if nothing appears. */
+class Phone {
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    val device: UiDevice = UiDevice.getInstance(instrumentation)
+    private val pictures = checkNotNull(instrumentation.targetContext.getExternalFilesDir(null))
+
+    init {
+        // The default is to wait for the screen to stop moving, which spoils every timing.
+        Configurator.getInstance().waitForIdleTimeout = 0
+    }
+
+    fun forgetEverything() {
+        device.executeShellCommand("pm clear $APP")
+    }
+
+    fun openApp() {
+        val context = instrumentation.targetContext
+        val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(APP)) { "$APP isn't installed" }
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
+        check(device.wait(Until.hasObject(By.pkg(APP)), 30_000)) { "The app didn't open" }
+    }
+
+    fun closeApp() {
+        device.pressHome()
+        device.executeShellCommand("am force-stop $APP")
+    }
+
+    fun see(text: String, seconds: Int = 20): UiObject2 = see(By.text(text), seconds)
+
+    fun seeContaining(text: String, seconds: Int = 20): UiObject2 = see(By.textContains(text), seconds)
+
+    fun see(selector: BySelector, seconds: Int = 20): UiObject2 {
+        val end = System.currentTimeMillis() + seconds * 1000
+        while (System.currentTimeMillis() < end) {
+            device.findObject(selector)?.let { return it }
+            Thread.sleep(25)
+        }
+        picture("failed-" + selector.toString().filter { it.isLetterOrDigit() }.take(50))
+        throw AssertionError("Not on screen after $seconds s: $selector. On screen: ${words()}")
+    }
+
+    fun sees(text: String) = device.hasObject(By.text(text))
+
+    fun waitUntilGone(text: String, seconds: Int = 20) {
+        check(device.wait(Until.gone(By.text(text)), seconds * 1000L)) { "Still on screen: $text" }
+    }
+
+    fun tap(text: String) = tap(By.text(text))
+
+    /** Taps a button that has a picture and no text. */
+    fun tapIcon(description: String) = tap(By.desc(description))
+
+    fun tap(selector: BySelector) {
+        repeat(5) {
+            try {
+                return see(selector).click()
+            } catch (e: StaleObjectException) {
+                // The screen was redrawn between finding it and tapping it.
+                Thread.sleep(100)
+            }
+        }
+        throw AssertionError("Kept moving: $selector")
+    }
+
+    fun type(text: String) {
+        see(By.clazz("android.widget.EditText")).text = text
+    }
+
+    fun has(pattern: String) = device.hasObject(By.text(Pattern.compile(pattern, Pattern.DOTALL)))
+
+    fun words(): String = runCatching {
+        device.findObjects(By.pkg(APP).text(Pattern.compile(".+", Pattern.DOTALL))).map { it.text.take(60) }.toString()
+    }.getOrElse { "?" }
+
+    /** Saves what's on the screen, for a person to look at. */
+    fun picture(name: String) {
+        Thread.sleep(400)
+        device.takeScreenshot(File(pictures, "$name.png"))
+    }
+
+    /** How many of the test library's pink covers can be seen in a list. */
+    fun coversVisible(): Int {
+        val screen = instrumentation.uiAutomation.takeScreenshot() ?: return 0
+        val picture = screen.copy(Bitmap.Config.ARGB_8888, false)
+        val x = picture.width / 9
+        var covers = 0
+        var length = 0
+        for (y in 0 until picture.height step 4) {
+            val color = picture.getPixel(x, y)
+            val pink = Color.red(color) > 170 && Color.green(color) < 100 && Color.blue(color) in 80..190
+            length = if (pink) length + 1 else 0
+            if (length == 15) covers++
+        }
+        screen.recycle()
+        picture.recycle()
+        return covers
+    }
+
+    fun note(line: String) {
+        Log.i("ShelfLinkTest", line)
+        File(pictures, "notes.txt").appendText(line + "\n")
+    }
+
+    companion object {
+        const val APP = "app.shelflink.reader.test"
+
+        /** The computer that runs the emulator, as seen from inside it. */
+        const val SERVER = "http://10.0.2.2:8099"
+    }
+}

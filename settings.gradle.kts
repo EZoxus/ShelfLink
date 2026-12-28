@@ -20,3 +20,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ShelfLink"
 include(":app")
+include(":device-tests")

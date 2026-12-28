@@ -2,12 +2,16 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, "work/**"]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -29,7 +33,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest :app:assembleDebug --continue 2>&1 | tee build.log
+          gradle :app:testDebugUnitTest :app:assemblePreview :device-tests:assemblePreview --continue 2>&1 | tee build.log
 
       # Puts the errors on the run's summary page, so nobody has to search the full log.
       - name: Show what went wrong
@@ -46,13 +50,108 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ShelfLink-test-app
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/preview/*.apk
           if-no-files-found: error
 
-      - name: Save test reports
-        if: failure()
+      - name: Save the device tests
         uses: actions/upload-artifact@v7
         with:
-          name: test-reports
-          path: app/build/reports/
-          if-no-files-found: ignore
+          name: device-tests
+          path: device-tests/build/outputs/apk/preview/*.apk
+
+      - name: Save the build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-build
+          path: build.log
+
+  # Uses the finished app in an emulator, next to the last version from before the speed work.
+  device:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OLD: 550c4f061c9e170945366955256bbeecb7596435
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Look for the older version
+        id: old
+        uses: actions/cache@v6
+        with:
+          path: old.apk
+          key: old-${{ env.OLD }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.old.outputs.cache-hit != 'true'
+        with:
+          gradle-version: 9.7.0
+
+      - name: Build the older version
+        if: steps.old.outputs.cache-hit != 'true'
+        run: |
+          git worktree add ../old "$OLD"
+          (cd ../old && gradle --quiet :app:assembleDebug)
+          cp ../old/app/build/outputs/apk/debug/*.apk old.apk
+
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cp artifacts/ShelfLink-test-app/*.apk new.apk
+          cp artifacts/device-tests/*.apk device-tests.apk
+
+      - name: Use the app in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/device.sh
+
+      - name: Save the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-device
+          path: results/
+
+  # Screenshots, timings and logs go to a branch of their own, where anyone can look at them.
+  results:
+    needs: [build, device]
+    if: always() && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: log-*
+          path: results
+
+      - name: Replace the results branch
+        run: |
+          echo "commit ${{ github.sha }}, run ${{ github.run_id }}, build ${{ needs.build.result }}, device ${{ needs.device.result }}" > results/STATUS.txt
+          cd results
+          git init -q -b ci-results
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Results for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-results

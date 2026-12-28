@@ -5,3 +5,6 @@ local.properties
 .idea/
 *.iml
 *.apk
+__pycache__/
+.tmp/
+srv.log
