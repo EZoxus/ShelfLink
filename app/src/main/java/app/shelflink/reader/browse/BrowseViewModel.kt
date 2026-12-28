@@ -33,10 +33,13 @@ sealed interface Content {
     data class Page(val page: CatalogPage, val more: More = More.IDLE) : Content
     data class Book(
         val book: CatalogBook,
-        val loadingDetails: Boolean = false,
+        val details: Details = Details.COMPLETE,
         val download: DownloadState = DownloadState.Idle,
     ) : Content
 }
+
+/** Whether the book's own pages, which can have more downloads, have been loaded. */
+enum class Details { COMPLETE, LOADING, FAILED }
 
 enum class More { IDLE, LOADING, FAILED }
 
@@ -80,6 +83,10 @@ class BrowseViewModel(
 
     fun open(book: CatalogBook) = showBook(push(book.title), book)
 
+    fun retryDetails(stop: Stop) {
+        (stop.content as? Content.Book)?.let { showBook(stop.id, it.book) }
+    }
+
     /** Closes the last screen. Returns false if it was the only one. */
     fun back(): Boolean {
         val last = _stops.value.last()
@@ -98,8 +105,8 @@ class BrowseViewModel(
             val result = app.catalogs.page(next)
             val updated = if (result is PageResult.Success) {
                 val added = content.page.sections + result.page.sections
-                // A page that leads to itself would load forever.
-                val following = result.page.next?.takeIf { it != next }
+                // Some libraries always link to a next page, even after the last one.
+                val following = result.page.next.takeIf { result.page.sections.isNotEmpty() && it != next }
                 Content.Page(content.page.copy(sections = added, next = following))
             } else {
                 content.copy(more = More.FAILED)
@@ -160,8 +167,11 @@ class BrowseViewModel(
 
     private fun showBook(id: Int, book: CatalogBook) {
         val incomplete = book.downloads.isEmpty() && book.details.isNotEmpty()
-        setContent(id, Content.Book(book, loadingDetails = incomplete))
-        if (incomplete) run(id) { setContent(id, Content.Book(app.catalogs.details(book))) }
+        setContent(id, Content.Book(book, if (incomplete) Details.LOADING else Details.COMPLETE))
+        if (incomplete) run(id) {
+            val complete = app.catalogs.details(book)
+            setContent(id, complete?.let { Content.Book(it) } ?: Content.Book(book, Details.FAILED))
+        }
     }
 
     private fun push(title: String): Int {

@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           [ -f build.log ] || exit 0
-          summary=$({ grep -E '^e: | FAILED$' build.log | head -40; grep -A 12 '^\* What went wrong' build.log | head -60; } | cut -c1-400 | head -c 12000)
+          summary=$({ grep -E -A 2 '^e: | FAILED$' build.log | head -60; grep -A 12 '^\* What went wrong' build.log | head -60; } | cut -c1-400 | head -c 12000)
           summary="${summary//'%'/%25}"
           summary="${summary//$'\r'/}"
           echo "::error title=Build failed::${summary//$'\n'/%0A}"

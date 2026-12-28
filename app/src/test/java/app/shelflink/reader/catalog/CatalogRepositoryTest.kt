@@ -3,6 +3,7 @@ package app.shelflink.reader.catalog
 import app.shelflink.reader.data.BookFormat
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -73,8 +74,14 @@ class CatalogRepositoryTest {
             "https://a.org/2" to HttpResponse("https://a.org/2", 200, sample("archive-edition.json")),
         )
         val book = CatalogBook("Alice", details = listOf("https://a.org/1", "https://a.org/2", "https://a.org/gone"))
-        val complete = CatalogRepository(site).details(book)
+        val complete = CatalogRepository(site).details(book)!!
         assertEquals(listOf(BookFormat.EPUB, BookFormat.PDF), complete.downloads.map { it.format })
+    }
+
+    @Test
+    fun `says when a book's editions can't be loaded`() = runTest {
+        val book = CatalogBook("Alice", details = listOf("https://a.org/1"))
+        assertNull(CatalogRepository(FakeHttp()).details(book))
     }
 
     /** Knows only the given addresses. Everything else on their sites is missing, and other sites are offline. */

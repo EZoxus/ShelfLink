@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
+import org.w3c.dom.DOMException
 import org.w3c.dom.Element
 import org.xml.sax.InputSource
 import org.xml.sax.SAXException
@@ -24,12 +25,18 @@ import javax.xml.parsers.DocumentBuilderFactory
  */
 object OpdsParser {
 
-    /** Returns null if [body] isn't an OPDS catalog. [url] is where it was found. */
-    fun parse(body: ByteArray, url: String): CatalogPage? {
+    /**
+     * Returns null if [body] isn't a catalog. [url] is where it was found.
+     *
+     * Blogs use the same format as version 1. When [strict] is true, the page must have something
+     * that only catalogs have. Pages inside a known catalog don't always have that, for example
+     * when a search finds nothing.
+     */
+    fun parse(body: ByteArray, url: String, strict: Boolean = false): CatalogPage? {
         val start = body.decodeToString(0, minOf(body.size, 200)).trimStart('\uFEFF', ' ', '\n', '\r', '\t')
         return when {
             start.startsWith("{") -> parseJson(body, url)
-            start.startsWith("<") -> parseXml(body, url)
+            start.startsWith("<") -> parseXml(body, url, strict)
             else -> null
         }
     }
@@ -53,7 +60,7 @@ object OpdsParser {
         val type: String,
         val title: String?,
         val size: Long? = null,
-        /** The file is only a step towards the book, such as a lending ticket. */
+        /** The file is only a step towards a different one, such as a lending ticket. */
         val indirect: Boolean = false,
         val hasPrice: Boolean = false,
     ) {
@@ -131,16 +138,15 @@ object OpdsParser {
 
     // Version 1
 
-    private fun parseXml(body: ByteArray, url: String): CatalogPage? {
+    private fun parseXml(body: ByteArray, url: String, strict: Boolean): CatalogPage? {
         val root = readXml(body) ?: return null
         val links = root.links(url)
         val entries = if (root.name == "entry") listOf(root) else root.children("entry")
-        // Blogs use the same format, so look for something that only catalogs have.
-        val isCatalog = root.name in listOf("feed", "entry") &&
-            (links + entries.flatMap { it.links(url) }).any { link ->
-                link.type.contains("opds-catalog") || link.rels.any { it.startsWith(OPDS) }
-            }
-        if (!isCatalog) return null
+        if (root.name != "feed" && root.name != "entry") return null
+        val hasMarker = (links + entries.flatMap { it.links(url) }).any { link ->
+            link.type.contains("opds-catalog") || link.rels.any { it.startsWith(OPDS) }
+        }
+        if (strict && !hasMarker) return null
         return page(
             title = root.child("title")?.text,
             url = url,
@@ -177,7 +183,8 @@ object OpdsParser {
             type = link.getAttribute("type"),
             title = link.getAttribute("title").takeIf { it.isNotBlank() },
             size = link.getAttribute("length").toLongOrNull(),
-            indirect = link.children("indirectAcquisition").isNotEmpty(),
+            indirect = link.children("indirectAcquisition")
+                .any { it.getAttribute("type") != link.getAttribute("type") },
             hasPrice = link.children("price").any { (it.text.toDoubleOrNull() ?: 0.0) > 0 },
         )
     }
@@ -196,6 +203,8 @@ object OpdsParser {
     } catch (e: SAXException) {
         null
     } catch (e: IOException) {
+        null
+    } catch (e: DOMException) {
         null
     }
 
@@ -277,7 +286,8 @@ object OpdsParser {
             type = it["type"].string().orEmpty(),
             title = it["title"].localized(),
             size = (it["size"] as? JsonPrimitive)?.longOrNull,
-            indirect = properties?.get("indirectAcquisition").asList().isNotEmpty(),
+            indirect = properties?.get("indirectAcquisition").asList()
+                .any { step -> (step as? JsonObject)?.get("type").string() != it["type"].string() },
             hasPrice = (price ?: 0.0) > 0,
         )
     }

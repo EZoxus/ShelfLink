@@ -33,6 +33,7 @@ class UrlsTest {
     fun `links are resolved against their page`() {
         assertEquals("https://a.org/opds/all/?x=1", Urls.resolve("https://a.org/opds/", "all/?x=1"))
         assertEquals("https://a.org/b", Urls.resolve("https://a.org/opds/", "/b"))
+        assertEquals("https://a.org/all?page=2", Urls.resolve("https://a.org/all?page=1", "?page=2"))
     }
 
     @Test

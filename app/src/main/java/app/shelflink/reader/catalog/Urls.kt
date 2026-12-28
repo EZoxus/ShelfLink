@@ -12,6 +12,10 @@ object Urls {
      * Some libraries still link to their own secure site with "http:". Those are upgraded.
      */
     fun resolve(base: String, href: String): String? {
+        // Java would drop the last part of the page's path here.
+        if (href.trim().startsWith("?")) {
+            return resolve(base, base.substringBefore('#').substringBefore('?') + href.trim())
+        }
         val page: URL
         val url: URL
         try {

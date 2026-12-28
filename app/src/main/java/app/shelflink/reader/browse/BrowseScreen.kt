@@ -93,6 +93,7 @@ fun BrowseScreen(
                     is Content.Book -> Book(
                         content = content,
                         onDownload = { model.download(stop, it) },
+                        onRetryDetails = { model.retryDetails(stop) },
                         onRead = onRead,
                         onOpenWebPage = onOpenWebPage,
                     )
@@ -240,6 +241,7 @@ private fun MoreRow(more: More, onLoadMore: () -> Unit) {
 private fun Book(
     content: Content.Book,
     onDownload: (Download) -> Unit,
+    onRetryDetails: () -> Unit,
     onRead: (String) -> Unit,
     onOpenWebPage: (String) -> Unit,
 ) {
@@ -277,10 +279,13 @@ private fun Book(
                 if (download is DownloadState.Failed) {
                     Text(stringResource(download.message), color = MaterialTheme.colorScheme.error)
                 }
-                if (content.loadingDetails) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                } else {
-                    Downloads(book, onDownload)
+                when (content.details) {
+                    Details.LOADING -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Details.COMPLETE -> Downloads(book, onDownload)
+                    Details.FAILED -> {
+                        Text(stringResource(R.string.page_unreachable))
+                        Button(onClick = onRetryDetails) { Text(stringResource(R.string.try_again)) }
+                    }
                 }
             }
         }

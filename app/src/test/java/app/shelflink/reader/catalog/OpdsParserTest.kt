@@ -121,7 +121,7 @@ class OpdsParserTest {
         val book = entry(
             """
             <link rel="http://opds-spec.org/acquisition" type="application/epub+zip" href="/1.epub">
-              <opds:indirectAcquisition type="application/epub+zip"/>
+              <opds:indirectAcquisition type="application/pdf"/>
             </link>
             """
         )
@@ -151,7 +151,20 @@ class OpdsParserTest {
             """<feed xmlns="http://www.w3.org/2005/Atom"><title>A blog</title><entry><title>Post</title>
                <link rel="alternate" type="text/html" href="/post"/></entry></feed>""",
         )
-        for (text in others) assertNull(text, OpdsParser.parse(text.toByteArray(), "https://a.org/"))
+        for (text in others) assertNull(text, OpdsParser.parse(text.toByteArray(), "https://a.org/", strict = true))
+    }
+
+    @Test
+    fun `pages inside a catalog don't need its marks`() {
+        val page = parse("wolnelektury-nothing-found.xml", "https://wolnelektury.pl/opds/search/?q=zz")
+        assertEquals(emptyList<Section>(), page.sections)
+
+        val folders = """<feed xmlns="http://www.w3.org/2005/Atom"><title>Authors</title><entry><title>A</title>
+            <link type="application/atom+xml" href="a/"/></entry></feed>"""
+        assertEquals(
+            listOf(Folder("A", "https://a.org/opds/a/")),
+            OpdsParser.parse(folders.toByteArray(), "https://a.org/opds/")!!.items,
+        )
     }
 
     private val CatalogPage.items get() = sections.flatMap { it.items }

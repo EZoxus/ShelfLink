@@ -79,6 +79,9 @@ class UrlConnectionHttp : Http {
                     return@withContext read(this, connection, status)
                 }
                 address = Urls.resolve(address, location) ?: throw IOException("Bad redirect")
+            } catch (e: IllegalArgumentException) {
+                // Android throws this for some addresses that can't exist.
+                throw IOException(e)
             } finally {
                 connection.disconnect()
             }

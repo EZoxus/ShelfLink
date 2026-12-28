@@ -40,14 +40,14 @@ class CatalogRepository(private val http: Http) {
         if (addresses.isEmpty()) return FindResult.InvalidAddress
 
         for (address in addresses) {
-            val (result, response) = load(address)
+            val (result, response) = load(address, strict = true)
             if (result is PageResult.Success) return found(result)
             if (response == null) continue
 
             val linked = catalogLinks(response)
             val usual = USUAL_PATHS.mapNotNull { Urls.resolve(response.url, it) }
             val results = coroutineScope {
-                (linked + usual).distinct().map { async { page(it) } }.awaitAll()
+                (linked + usual).distinct().map { async { load(it, strict = true).first } }.awaitAll()
             }
             results.firstNotNullOfOrNull { it as? PageResult.Success }?.let { return found(it) }
             val locked = result == PageResult.NeedsSignIn || PageResult.NeedsSignIn in results
@@ -73,12 +73,16 @@ class CatalogRepository(private val http: Http) {
         return page(Urls.search(template, words))
     }
 
-    /** Adds the downloads from the book's own pages, for catalogs whose lists leave them out. */
-    suspend fun details(book: CatalogBook): CatalogBook {
+    /**
+     * Adds the downloads from the book's own pages, for catalogs whose lists leave them out.
+     * Returns null if none of those pages could be loaded.
+     */
+    suspend fun details(book: CatalogBook): CatalogBook? {
         if (book.downloads.isNotEmpty() || book.details.isEmpty()) return book
         val more = coroutineScope {
             book.details.take(MAX_DETAILS).map { async { page(it) } }.awaitAll()
         }.mapNotNull { (it as? PageResult.Success)?.page?.singleBook }
+        if (more.isEmpty()) return null
         return book.copy(
             summary = book.summary ?: more.firstNotNullOfOrNull { it.summary },
             downloads = more.flatMap { it.downloads }.distinctBy { it.url }.sorted(),
@@ -95,7 +99,7 @@ class CatalogRepository(private val http: Http) {
         null
     }
 
-    private suspend fun load(url: String): Pair<PageResult, HttpResponse?> {
+    private suspend fun load(url: String, strict: Boolean = false): Pair<PageResult, HttpResponse?> {
         val response = try {
             http.get(url)
         } catch (e: IOException) {
@@ -103,7 +107,7 @@ class CatalogRepository(private val http: Http) {
         }
         // Some catalogs are large enough to make the screen stutter if they're read on it.
         val page = withContext(Dispatchers.Default) {
-            if (response.isSuccess) OpdsParser.parse(response.body, response.url) else null
+            if (response.isSuccess) OpdsParser.parse(response.body, response.url, strict) else null
         }
         val result = when {
             page != null -> PageResult.Success(response.url, page)
