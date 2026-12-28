@@ -44,7 +44,7 @@ class ShelfViewModel(application: Application) : AndroidViewModel(application) {
             importing = running > 0,
             notices = notices,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhenSubscribed(5_000), ShelfState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShelfState())
 
     init {
         viewModelScope.launch { app.books.load() }

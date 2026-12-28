@@ -50,7 +50,7 @@ class ReaderViewModel(
 
     val bookmarks = app.books.books
         .map { books -> books?.find { it.id == bookId }?.bookmarks.orEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhenSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         viewModelScope.launch { _state.value = open() }
