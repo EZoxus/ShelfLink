@@ -3,13 +3,15 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Plain http is allowed because libraries on a home network often have nothing else. -->
     <application
         android:name=".ShelfLinkApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ShelfLink">
+        android:theme="@style/Theme.ShelfLink"
+        android:usesCleartextTraffic="true">
 
         <activity
             android:name=".shelf.MainActivity"
@@ -37,6 +39,10 @@
                 <data android:mimeType="application/pdf" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".browse.BrowseActivity"
+            android:exported="false" />
 
         <activity
             android:name=".reading.ReaderActivity"

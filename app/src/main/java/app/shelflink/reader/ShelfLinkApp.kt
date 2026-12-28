@@ -4,6 +4,9 @@ import android.app.Application
 import android.util.Log
 import app.shelflink.reader.books.BookImporter
 import app.shelflink.reader.books.BookOpener
+import app.shelflink.reader.catalog.CatalogRepository
+import app.shelflink.reader.catalog.LibraryStore
+import app.shelflink.reader.catalog.UrlConnectionHttp
 import app.shelflink.reader.data.BookStore
 import app.shelflink.reader.data.ReadingSettingsStore
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -28,5 +31,7 @@ class ShelfLinkApp : Application() {
     val books by lazy { BookStore(File(filesDir, "library")) }
     val opener by lazy { BookOpener(this) }
     val importer by lazy { BookImporter(this, books, opener) }
+    val libraries by lazy { LibraryStore(File(filesDir, "libraries.json")) }
+    val catalogs by lazy { CatalogRepository(UrlConnectionHttp()) }
     val settings by lazy { ReadingSettingsStore(this) }
 }

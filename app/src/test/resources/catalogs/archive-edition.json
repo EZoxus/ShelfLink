@@ -1,0 +1,79 @@
+{
+ "@context": "https://readium.org/webpub-manifest/context.jsonld",
+ "metadata": {
+  "@type": "http://schema.org/Book",
+  "title": "Alice's adventures in Wonderland",
+  "author": [
+   {
+    "name": "Carroll, Lewis, 1832-1898"
+   }
+  ],
+  "publisher": {
+   "name": "London : John Lane, Bodley Head"
+  },
+  "description": "xiii, 151 p. [8] leaves of plates : 20 cm",
+  "published": "1907",
+  "language": "eng",
+  "numberOfPages": 202
+ },
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://archive.org/services/loans/loan?action=webpub&identifier=alicesadventures0000unse_v7d2&opds=1",
+   "type": "application/opds-publication+json",
+   "properties": [
+    {
+     "authenticate": {
+      "href": "https://archive.org/services/loans/loan/?action=authentication_document&opds=1",
+      "type": "application/opds-authentication+json"
+     }
+    }
+   ]
+  },
+  {
+   "rel": "http://opds-spec.org/acquisition/open-access",
+   "href": "https://archive.org/details/alicesadventures0000unse_v7d2?view=theater",
+   "type": "text/html",
+   "title": "Internet Archive",
+   "properties": {
+    "availability": {
+     "state": "ready"
+    }
+   }
+  },
+  {
+   "rel": "http://opds-spec.org/acquisition/open-access",
+   "href": "https://archive.org/download/alicesadventures0000unse_v7d2/alicesadventures0000unse_v7d2.pdf",
+   "type": "application/pdf",
+   "title": "Internet Archive",
+   "properties": {
+    "availability": {
+     "state": "ready"
+    }
+   }
+  }
+ ],
+ "images": [
+  {
+   "href": "https://archive.org/download/alicesadventures0000unse_v7d2/page/cover_large.jpg",
+   "type": "image/jpeg",
+   "width": "1600",
+   "height": "2800",
+   "rel": "cover"
+  },
+  {
+   "href": "https://archive.org/download/alicesadventures0000unse_v7d2/page/cover_medium.jpg",
+   "type": "image/jpeg",
+   "width": "800",
+   "height": "1400",
+   "rel": "cover"
+  },
+  {
+   "href": "https://archive.org/download/alicesadventures0000unse_v7d2/page/cover_small.jpg",
+   "type": "image/jpeg",
+   "width": "400",
+   "height": "700",
+   "rel": "cover"
+  }
+ ]
+}

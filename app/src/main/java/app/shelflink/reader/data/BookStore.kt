@@ -7,10 +7,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.builtins.ListSerializer
 import java.io.File
-import java.io.IOException
 
 /**
  * The bookshelf: a small JSON index, with the book and cover files next to it.
@@ -19,8 +17,8 @@ import java.io.IOException
  */
 class BookStore(private val dir: File) {
 
-    private val json = Json { ignoreUnknownKeys = true }
-    private val index = File(dir, "books.json")
+    private val index =
+        JsonFile(File(dir, "books.json"), ListSerializer(Book.serializer())) { emptyList() }
     private val mutex = Mutex()
     private val _books = MutableStateFlow<List<Book>?>(null)
 
@@ -69,29 +67,11 @@ class BookStore(private val dir: File) {
         withContext(Dispatchers.IO) {
             dir.mkdirs()
             val updated = change(current)
-            if (updated != current) save(updated)
+            if (updated != current) index.write(updated)
             _books.value = updated
         }
     }
 
     private suspend fun loaded(): List<Book> =
-        _books.value ?: withContext(Dispatchers.IO) { read() }.also { _books.value = it }
-
-    private fun read(): List<Book> {
-        if (!index.exists()) return emptyList()
-        return try {
-            json.decodeFromString<List<Book>>(index.readText())
-        } catch (e: SerializationException) {
-            // Keep the damaged index, so that the next save doesn't destroy it.
-            index.copyTo(File(dir, "books.damaged.json"), overwrite = true)
-            emptyList()
-        }
-    }
-
-    /** Writes to a temporary file first, so a crash can't leave a half-written index. */
-    private fun save(books: List<Book>) {
-        val temp = File(dir, "books.json.tmp")
-        temp.writeText(json.encodeToString(books))
-        if (!temp.renameTo(index)) throw IOException("Could not save the bookshelf")
-    }
+        _books.value ?: withContext(Dispatchers.IO) { index.read() }.also { _books.value = it }
 }

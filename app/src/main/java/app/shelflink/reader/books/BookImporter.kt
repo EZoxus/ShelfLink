@@ -16,6 +16,9 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.security.DigestInputStream
 import java.security.MessageDigest
 
 sealed interface ImportResult {
@@ -37,7 +40,9 @@ class BookImporter(
         var temp: File? = null
         try {
             temp = File.createTempFile("import", null, context.cacheDir)
-            val hash = copy(uri, temp) ?: return@withContext ImportResult.Unreadable
+            val input = context.contentResolver.openInputStream(uri)
+                ?: return@withContext ImportResult.Unreadable
+            val hash = copy(input, temp)
             val name = displayName(uri)?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
             importFile(temp, hash, name)
         } catch (e: FileNotFoundException) {
@@ -49,6 +54,15 @@ class BookImporter(
             ImportResult.Unreadable
         } finally {
             temp?.delete()
+        }
+    }
+
+    /** Adds a downloaded file. [name] is the title to use if the book has none. */
+    suspend fun import(file: File, name: String): ImportResult = withContext(Dispatchers.IO) {
+        try {
+            importFile(file, copy(file.inputStream(), target = null), name)
+        } catch (e: IOException) {
+            ImportResult.StorageProblem
         }
     }
 
@@ -98,20 +112,13 @@ class BookImporter(
             .toByteArray()
     }
 
-    /** Copies the file and returns its SHA-256, or null if it can't be opened. */
-    private fun copy(uri: Uri, target: File): String? {
+    /** Reads all of [input], copies it to [target] if there is one, and returns its SHA-256. */
+    private fun copy(input: InputStream, target: File?): String {
         val digest = MessageDigest.getInstance("SHA-256")
-        val input = context.contentResolver.openInputStream(uri) ?: return null
         input.use {
-            target.outputStream().use { output ->
-                val buffer = ByteArray(64 * 1024)
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    digest.update(buffer, 0, read)
-                    output.write(buffer, 0, read)
-                }
-            }
+            val hashed = DigestInputStream(input, digest)
+            val output = target?.outputStream() ?: NullOutput
+            output.use { hashed.copyTo(it) }
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
@@ -122,4 +129,10 @@ class BookImporter(
             .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
     }.getOrNull()
+}
+
+/** [OutputStream.nullOutputStream] needs a newer Android version. */
+private object NullOutput : OutputStream() {
+    override fun write(b: Int) = Unit
+    override fun write(b: ByteArray, off: Int, len: Int) = Unit
 }

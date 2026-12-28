@@ -1,0 +1,47 @@
+<feed xmlns:dcterms="http://purl.org/dc/terms/" xmlns:opds="http://opds-spec.org/"
+  xmlns="http://www.w3.org/2005/Atom"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:noNamespaceSchemaLocation="http://www.kbcafe.com/rss/atom.xsd.xml">
+  <title>Unglue.it Catalog</title>
+  <id>https://unglue.it/api/opds/</id>
+  <updated>2026-12-28T11:51:54+00:00</updated>
+  <author>
+    <name>unglue.it</name>
+    <uri>https://unglue.it/</uri>
+  </author>
+  <link rel="start" href="https://unglue.it/api/opds/" type="application/atom+xml;profile=opds-catalog;kind=navigation" />
+    <link href="all/?order_by=popular" 
+        rel="http://opds-spec.org/featured"
+        type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+    <link href="all/?order_by=popular" 
+        rel="http://opds-spec.org/featured"
+        type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+  <entry>
+    <title>Unglue.it Free eBooks - Popular</title>
+    <id>https://unglue.it/api/opds/all//?order_by=popular</id>
+    <updated>2026-12-28T11:51:54+00:00</updated>
+    <link href="all/?order_by=popular" 
+        rel="http://opds-spec.org/sort/popular"
+        type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+    <content type="text">Free eBooks - ordered by popularity</content>
+  </entry>
+  <entry>
+    <title>Unglue.it Free eBooks - New</title>
+    <id>https://unglue.it/api/opds/all//?order_by=newest</id>
+    <updated>2026-12-28T11:51:54+00:00</updated>
+    <link href="all/?order_by=newest" 
+        rel="http://opds-spec.org/sort/new"
+        type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+    <content type="text">Free eBooks - ordered by newest</content>
+  </entry>
+  <entry>
+    <title>Unglue.it Catalog:  Creative Commons Books</title>
+    <id>https://unglue.it/api/opds/creative_commons/</id>
+    <updated>2026-12-28T11:51:54+00:00</updated>
+    <link href="/api/opds/creative_commons/" 
+        rel="subsection"
+        type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+    <content type="text">These Creative Commons licensed ebooks are free to read - the people
+        who created them want you to read and share them.</content>
+  </entry>
+</feed>

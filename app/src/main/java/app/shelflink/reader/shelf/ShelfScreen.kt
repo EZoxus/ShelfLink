@@ -59,6 +59,7 @@ fun ShelfScreen(
     onOpen: (Book) -> Unit,
     onRemove: (Book) -> Unit,
     onNoticeShown: (Notice) -> Unit,
+    bottomBar: @Composable () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -80,6 +81,7 @@ fun ShelfScreen(
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        bottomBar = bottomBar,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = onAdd) {
