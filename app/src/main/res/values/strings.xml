@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">ShelfLink</string>
+
+    <!-- Bookshelf -->
+    <string name="add_books">Add books</string>
+    <string name="shelf_empty_title">Your shelf is empty</string>
+    <string name="shelf_empty_body">Add EPUB or PDF files from your phone to start reading.</string>
+    <string name="adding_book">Adding book…</string>
+    <string name="book_added">Added “%1$s”</string>
+    <string name="book_already_added">“%1$s” is already on your shelf</string>
+    <string name="progress_percent">%1$d%% read</string>
+    <string name="not_started">Not started</string>
+    <string name="remove_title">Remove “%1$s”?</string>
+    <string name="remove_body">This deletes ShelfLink’s copy, your place and your bookmarks. The original file on your phone stays.</string>
+    <string name="remove">Remove</string>
+    <string name="cancel">Cancel</string>
+    <string name="remove_book_action">Remove book</string>
+
+    <!-- Problems adding or opening a book -->
+    <string name="error_locked">This book is locked by its seller or library, so ShelfLink can’t open it.</string>
+    <string name="error_unsupported">This file isn’t an EPUB or PDF book.</string>
+    <string name="error_unreadable">This book couldn’t be read. The file may be damaged or need a password.</string>
+    <string name="error_missing">This book’s file is missing. Remove it from your shelf and add it again.</string>
+    <string name="error_storage">The book couldn’t be saved. Check that your phone has free space.</string>
+
+    <!-- Reader -->
+    <string name="back">Back</string>
+    <string name="contents">Contents</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="text_settings">Text</string>
+    <string name="add_bookmark">Add bookmark</string>
+    <string name="delete_bookmark">Delete</string>
+    <string name="no_contents">This book has no table of contents.</string>
+    <string name="no_bookmarks">No bookmarks yet. Add one to mark this page.</string>
+    <string name="bookmark_at">%1$d%% through the book</string>
+    <string name="text_size">Text size</string>
+    <string name="smaller_text">Smaller text</string>
+    <string name="larger_text">Larger text</string>
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_sepia">Sepia</string>
+</resources>

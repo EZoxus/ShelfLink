@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three books on a shelf; the last one leans on the others. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M33,38h9v32h-9z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M45,33h9v37h-9z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M57,39l8.5,-3l11,31.2l-8.5,3z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M30,73h48v4h-48z" />
+</vector>
