@@ -144,11 +144,12 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          pattern: log-*
-          path: results
+          path: all
 
       - name: Replace the results branch
         run: |
+          mkdir results
+          for part in log-build log-device; do [ -d "all/$part" ] && mv "all/$part" results/; done
           echo "commit ${{ github.sha }}, run ${{ github.run_id }}, build ${{ needs.build.result }}, device ${{ needs.device.result }}" > results/STATUS.txt
           cd results
           git init -q -b ci-results
