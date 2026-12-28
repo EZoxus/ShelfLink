@@ -149,6 +149,8 @@ jobs:
       - name: Replace the results branch
         run: |
           mkdir results
+          # A lone artifact is unpacked without a folder of its own.
+          [ -f all/build.log ] && mkdir results/log-build && mv all/build.log results/log-build/
           for part in log-build log-device; do [ -d "all/$part" ] && mv "all/$part" results/; done
           echo "commit ${{ github.sha }}, run ${{ github.run_id }}, build ${{ needs.build.result }}, device ${{ needs.device.result }}" > results/STATUS.txt
           cd results
