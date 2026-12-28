@@ -43,6 +43,11 @@ class BookStore(private val dir: File) {
         books.filterNot { it.id == book.id } + book
     }
 
+    /** Adds a book from a backup, with its place and bookmarks. Its files must be there already. */
+    suspend fun restore(book: Book) = edit { books ->
+        if (books.any { it.id == book.id }) books else books + book
+    }
+
     suspend fun update(id: String, change: (Book) -> Book) = edit { books ->
         books.map { if (it.id == id) change(it) else it }
     }

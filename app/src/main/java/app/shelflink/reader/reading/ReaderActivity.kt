@@ -39,7 +39,7 @@ import org.readium.r2.navigator.input.InputListener
 import org.readium.r2.navigator.input.TapEvent
 import org.readium.r2.navigator.pdf.PdfNavigatorFactory
 import org.readium.r2.navigator.pdf.PdfNavigatorFragment
-import org.readium.r2.navigator.preferences.Theme
+import app.shelflink.reader.data.PageTheme
 import org.readium.r2.navigator.util.DirectionalNavigationAdapter
 import org.readium.r2.shared.util.AbsoluteUrl
 
@@ -61,7 +61,7 @@ class ReaderActivity : AppCompatActivity() {
             setContent {
                 val settings by model.settings.collectAsStateWithLifecycle()
                 // Match the bars to the page, not to the phone's own dark mode.
-                ShelfLinkTheme(dark = settings.theme == Theme.DARK) {
+                ShelfLinkTheme(dark = settings.theme.isDark, accent = app.shelflink.reader.data.Accent.FOREST) {
                     ReaderControls(
                         model = model,
                         visible = controlsVisible,
@@ -109,7 +109,7 @@ class ReaderActivity : AppCompatActivity() {
                 supportFragmentManager.fragmentFactory =
                     EpubNavigatorFactory(ready.publication).createFragmentFactory(
                         initialLocator = start,
-                        initialPreferences = model.settings.value.toEpubPreferences(),
+                        initialPreferences = model.settings.value.let { it.toEpubPreferences(it.theme) },
                         listener = epubListener,
                         configuration = EpubNavigatorFragment.Configuration {
                             // The container already keeps clear of the camera cutout.
@@ -146,18 +146,18 @@ class ReaderActivity : AppCompatActivity() {
             launch { pages.currentLocator.collect(model::onLocationChanged) }
             launch {
                 model.settings.collect {
-                    (pages as? EpubNavigatorFragment)?.submitPreferences(it.toEpubPreferences())
+                    (pages as? EpubNavigatorFragment)?.submitPreferences(it.toEpubPreferences(it.theme))
                 }
             }
         }
     }
 
     /** Colours the area around the page to match it, and keeps the status icons readable. */
-    private fun showTheme(theme: Theme) {
-        root.setBackgroundColor(theme.backgroundColor)
+    private fun showTheme(theme: PageTheme) {
+        root.setBackgroundColor(theme.background)
         WindowCompat.getInsetsController(window, root).apply {
-            isAppearanceLightStatusBars = theme != Theme.DARK
-            isAppearanceLightNavigationBars = theme != Theme.DARK
+            isAppearanceLightStatusBars = !theme.isDark
+            isAppearanceLightNavigationBars = !theme.isDark
         }
     }
 

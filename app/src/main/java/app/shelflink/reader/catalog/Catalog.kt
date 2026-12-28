@@ -25,13 +25,18 @@ data class Folder(
     override val title: String,
     val url: String,
     val subtitle: String? = null,
+    /** A small picture, for libraries that list books as links to their own pages. */
+    val thumbnail: String? = null,
 ) : CatalogItem
 
 data class CatalogBook(
     override val title: String,
     val authors: List<String> = emptyList(),
     val summary: String? = null,
+    /** The cover at a size for the book's own page. */
     val cover: String? = null,
+    /** The cover at a size for lists. */
+    val thumbnail: String? = cover,
     val downloads: List<Download> = emptyList(),
     /** The book's page on the library's website. */
     val webPage: String? = null,

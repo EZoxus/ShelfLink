@@ -69,6 +69,8 @@ object Urls {
         }
     }
 
+    fun host(url: String): String = url.substringAfter("://").substringBefore('/').removePrefix("www.")
+
     private val URL.site get() = host.lowercase().removePrefix("www.")
     private val PLACEHOLDER = Regex("""\{([^{}]+)\}""")
     private val WORD_NAMES = setOf("searchTerms", "query", "q")

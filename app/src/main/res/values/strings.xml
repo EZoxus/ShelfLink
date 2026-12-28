@@ -12,7 +12,7 @@
     <string name="progress_percent">%1$d%% read</string>
     <string name="not_started">Not started</string>
     <string name="remove_title">Remove “%1$s”?</string>
-    <string name="remove_body">This deletes ShelfLink’s copy, your place and your bookmarks. The original file on your phone stays.</string>
+    <string name="remove_body">This deletes ShelfLink’s copy, your place, highlights and notes. The original file on your phone stays.</string>
     <string name="remove">Remove</string>
     <string name="cancel">Cancel</string>
     <string name="remove_book_action">Remove book</string>
@@ -21,16 +21,12 @@
     <string name="shelf">Shelf</string>
     <string name="libraries">Libraries</string>
     <string name="add_library">Add library</string>
-    <string name="add_library_body">Enter the address of a library’s website. ShelfLink looks for its catalog.</string>
+    <string name="add_library_body">Enter the address of any library or book website.</string>
     <string name="library_address">Address</string>
     <string name="add">Add</string>
-    <string name="finding_catalog">Looking for the catalog…</string>
+    <string name="finding_catalog">Looking at the site…</string>
     <string name="find_invalid">This doesn’t look like a web address.</string>
-    <string name="find_sign_in">This library needs a sign-in, which ShelfLink doesn’t support yet.</string>
-    <string name="find_no_catalog">This site has no catalog that ShelfLink can read.</string>
     <string name="find_unreachable">Can’t reach this site. Check the address and your connection.</string>
-    <string name="remove_library_action">Remove library</string>
-    <string name="remove_library_body">Books you’ve downloaded from it stay on your shelf.</string>
 
     <!-- Browsing a library -->
     <string name="search_library">Search this library</string>
@@ -38,7 +34,6 @@
     <string name="nothing_here">Nothing found here.</string>
     <string name="try_again">Try again</string>
     <string name="load_more_failed">Couldn’t load more. Try again</string>
-    <string name="page_sign_in">This part of the library needs a sign-in, which ShelfLink doesn’t support yet.</string>
     <string name="page_not_catalog">The library sent something that ShelfLink can’t read.</string>
     <string name="page_unreachable">Can’t reach the library. Check your connection.</string>
     <string name="download_format">Download %1$s</string>
@@ -49,10 +44,180 @@
     <string name="no_download">The library doesn’t offer an EPUB or PDF of this book.</string>
     <string name="no_download_but_page">There’s no EPUB or PDF to download, but you can open this book on the library’s website.</string>
     <string name="download_failed">The download didn’t finish. Check your connection and try again.</string>
-    <string name="download_not_a_book">The library sent something other than an EPUB or PDF. It may want you to use its website.</string>
+    <string name="download_not_a_book">The site sent a web page, not a book. You may need to sign in on the website first.</string>
+
+    <!-- Used in several places -->
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="done">Done</string>
+    <string name="ok">OK</string>
+    <string name="undo">Undo</string>
+    <string name="not_now">Not now</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="name">Name</string>
+    <string name="rename">Rename</string>
+    <string name="create">Create</string>
+    <string name="clear">Clear</string>
+    <string name="read">Read</string>
+    <string name="more_options">More options</string>
+    <string name="minutes">%1$d min</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+
+    <!-- Shelf: finding, arranging and changing books -->
+    <string name="find_books">Find books online</string>
+    <string name="add_from_phone">Add from phone</string>
+    <string name="search_shelf">Search your shelf</string>
+    <string name="close_search">Close search</string>
+    <string name="shelf_options">Layout and sorting</string>
+    <string name="continue_reading">Continue reading</string>
+    <string name="finished">Finished</string>
+    <string name="favourite">Favourite</string>
+    <string name="book_options">Book options</string>
+    <string name="no_matching_books">No books here yet.</string>
+    <string name="collection_empty">This collection is empty. Hold a book on your shelf to add it.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_reading">Reading</string>
+    <string name="filter_unread">Unread</string>
+    <string name="filter_finished">Finished</string>
+    <string name="filter_favourites">Favourites</string>
+    <string name="layout">Layout</string>
+    <string name="layout_grid">Grid</string>
+    <string name="layout_covers">Large covers</string>
+    <string name="layout_list">List</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_recent">Last read</string>
+    <string name="sort_added">Date added</string>
+    <string name="sort_title">Title</string>
+    <string name="sort_author">Author</string>
+    <string name="sort_progress">Progress</string>
+    <string name="reverse_order">Reverse order</string>
+    <string name="show_continue">Show the book you’re reading at the top</string>
+    <string name="add_favourite">Add to favourites</string>
+    <string name="remove_favourite">Remove from favourites</string>
+    <string name="mark_finished">Mark as finished</string>
+    <string name="mark_unfinished">Mark as not finished</string>
+    <string name="edit_details">Edit title and author</string>
+    <string name="book_title">Title</string>
+    <string name="author">Author</string>
+    <string name="share_book">Share book file</string>
+    <string name="share_notes">Share highlights and notes</string>
+    <plurals name="note_count">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+    <string name="open_book_page">Open where it came from</string>
+    <string name="start_over">Start over</string>
+    <string name="start_over_title">Start this book over?</string>
+    <string name="start_over_body">You go back to the beginning. Bookmarks, highlights and notes stay.</string>
+    <string name="time_read">%1$s of reading</string>
+    <string name="collections">Collections</string>
+    <string name="new_collection">New collection</string>
+    <string name="rename_collection">Rename collection</string>
+    <string name="delete_collection">Delete collection</string>
+    <string name="delete_collection_title">Delete “%1$s”?</string>
+    <string name="delete_collection_body">Its books stay on your shelf.</string>
+
+    <!-- Reading statistics -->
+    <string name="reading_tab">Reading</string>
+    <string name="your_reading">Your reading</string>
+    <string name="daily_goal">Daily goal</string>
+    <string name="no_goal">No goal</string>
+    <string name="today">Today</string>
+    <string name="of_goal">Goal: %1$d min</string>
+    <plurals name="streak">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <string name="last_seven_days">Last seven days</string>
+    <string name="read_in_all">read in all</string>
+    <plurals name="books_finished">
+        <item quantity="one">book finished</item>
+        <item quantity="other">books finished</item>
+    </plurals>
+    <string name="most_read">Most read</string>
+    <string name="stats_private">Your reading history stays on this phone.</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="app_theme">App theme</string>
+    <string name="mode_system">Same as phone</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+    <string name="mode_black">Black</string>
+    <string name="accent_colour">Colour</string>
+    <string name="accent_forest">Forest</string>
+    <string name="accent_ocean">Ocean</string>
+    <string name="accent_plum">Plum</string>
+    <string name="accent_ember">Ember</string>
+    <string name="accent_graphite">Graphite</string>
+    <string name="accent_phone">From your wallpaper</string>
+    <string name="your_data">Your data</string>
+    <string name="save_backup">Save a backup</string>
+    <string name="save_backup_detail">Books, places, notes, collections and libraries in one file</string>
+    <string name="restore_backup">Restore a backup</string>
+    <string name="restore_backup_detail">Adds what’s missing and keeps what’s here</string>
+    <string name="backup_saved">Backup saved</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Backup restored. Added %1$d book.</item>
+        <item quantity="other">Backup restored. Added %1$d books.</item>
+    </plurals>
+    <string name="backup_failed">That didn’t work. Check the file and your free space.</string>
+    <string name="clear_library_data">Clear website data</string>
+    <string name="clear_library_data_detail">Saved pages, covers and website sign-ins</string>
+    <string name="clear_library_data_body">You’ll be signed out of library websites. Your books and libraries stay.</string>
+    <string name="library_data_cleared">Website data cleared</string>
+    <string name="about">About</string>
+    <string name="source_code">ShelfLink on GitHub</string>
+    <string name="about_detail">Version %1$s · free and open source</string>
+    <string name="licences">Licences</string>
+
+    <!-- Libraries -->
+    <string name="search_all">Search all libraries</string>
+    <string name="library_did_not_answer">This library didn’t answer.</string>
+    <string name="more_libraries">More free libraries</string>
+    <string name="add_named">Add %1$s</string>
+    <string name="options_for">Options for %1$s</string>
+    <string name="library_removed">Removed “%1$s”</string>
+    <string name="rename_library">Rename library</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="open_website">Open website</string>
+    <string name="saved_copy">You’re offline. This is a saved copy.</string>
+    <string name="offline_title">Can’t load this page</string>
+    <string name="problem_title">Something isn’t right</string>
+    <string name="download_refused">The site refused the download. You may need to sign in first.</string>
+    <string name="read_on_website">Read on the website</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_in_title">This library needs a sign-in</string>
+    <string name="sign_in_body">Use your account for %1$s. Your password is kept encrypted on this phone.</string>
+    <string name="sign_in_refused">%1$s didn’t accept that name and password.</string>
+    <string name="use_website">Use the website instead</string>
+    <string name="user_name">User name</string>
+    <string name="password">Password</string>
+
+    <!-- In-app browser -->
+    <string name="close_website">Close website</string>
+    <string name="reload">Reload</string>
+    <string name="go_forward">Forward</string>
+    <string name="go_home">Library’s home page</string>
+    <string name="add_page_to_libraries">Add this page to Libraries</string>
+    <string name="page_added">Added to Libraries</string>
+    <string name="desktop_site">Desktop site</string>
+    <string name="share_link">Share link</string>
+    <string name="open_outside">Open in another browser</string>
+    <string name="no_app_for_link">No app on this phone can open this.</string>
+    <string name="website_unreachable">Can’t reach %1$s. Check your connection.</string>
+    <string name="website_not_secure">The connection to %1$s isn’t safe, so ShelfLink stopped it.</string>
+    <string name="website_sign_in">%1$s asks for a name and password.</string>
+    <string name="already_on_shelf">Already on your shelf</string>
+    <string name="locked_title">This book is locked</string>
+    <string name="locked_has_reader">Its file only opens in the seller’s own app. This site also has a web reader, so you can read it here.</string>
+    <string name="locked_no_reader">Its file only opens in the seller’s own app, and ShelfLink found no web reader on this page. If the site has one elsewhere, open it there.</string>
+    <string name="open_site_reader">Open web reader</string>
 
     <!-- Problems adding or opening a book -->
-    <string name="error_locked">This book is locked by its seller or library, so ShelfLink can’t open it.</string>
+    <string name="error_locked">This book is locked by its seller or library, so ShelfLink can’t open the file.</string>
     <string name="error_unsupported">This file isn’t an EPUB or PDF book.</string>
     <string name="error_unreadable">This book couldn’t be read. The file may be damaged or need a password.</string>
     <string name="error_missing">This book’s file is missing. Remove it from your shelf and add it again.</string>

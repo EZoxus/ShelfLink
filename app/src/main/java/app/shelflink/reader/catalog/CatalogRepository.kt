@@ -1,15 +1,28 @@
 package app.shelflink.reader.catalog
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
 
 sealed interface PageResult {
-    data class Success(val url: String, val page: CatalogPage) : PageResult
+    data class Success(
+        val url: String,
+        val page: CatalogPage,
+        /** How current the page is. */
+        val state: PageState = PageState.CURRENT,
+    ) : PageResult
+
     data object NeedsSignIn : PageResult
 
     /** The address works, but there is no catalog there. */
@@ -17,17 +30,84 @@ sealed interface PageResult {
     data object Unreachable : PageResult
 }
 
+enum class PageState {
+    CURRENT,
+
+    /** A saved copy, shown while the current one loads. */
+    REFRESHING,
+
+    /** A saved copy, because the library can't be reached. */
+    OFFLINE,
+}
+
 sealed interface FindResult {
     data class Found(val library: Library) : FindResult
+
+    /** There is a website at this address, but no catalog that can be read. */
+    data class Website(val library: Library) : FindResult
+    data class NeedsSignIn(val library: Library) : FindResult
     data object InvalidAddress : FindResult
-    data object NeedsSignIn : FindResult
-    data object NoCatalog : FindResult
     data object Unreachable : FindResult
 }
 
-class CatalogRepository(private val http: Http) {
+/**
+ * Loads the pages of libraries.
+ *
+ * Pages are kept in memory and in [cache], so a page that was seen before can be shown at once,
+ * while a newer copy loads. [scope] outlives the screens, so a page that someone left before it
+ * arrived is still saved for the next visit.
+ */
+class CatalogRepository(
+    private val http: Http,
+    private val scope: CoroutineScope,
+    private val cache: PageCache? = null,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    private class Kept(val success: PageResult.Success, val body: Int, val savedAt: Long)
 
-    suspend fun page(url: String): PageResult = load(url).first
+    private val memory = object : LinkedHashMap<String, Kept>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Kept>?) = size > 40
+    }
+    private val loading = mutableMapOf<String, Deferred<PageResult>>()
+
+    /**
+     * Shows the page at [url] as soon as possible: first the saved copy, if there is one, and then
+     * the current one, if the saved copy is old. [refresh] always asks the library.
+     */
+    fun pages(url: String, refresh: Boolean = false): Flow<PageResult> = flow {
+        val saved = kept(url)
+        val isFresh = saved != null && now() - saved.savedAt < FRESH_FOR
+        if (saved != null) {
+            val state = if (isFresh && !refresh) PageState.CURRENT else PageState.REFRESHING
+            emit(saved.success.copy(state = state))
+            if (state == PageState.CURRENT) return@flow
+        }
+        val result = shared(url)
+        emit(
+            if (result == PageResult.Unreachable && saved != null) {
+                saved.success.copy(state = PageState.OFFLINE)
+            } else {
+                result
+            }
+        )
+    }
+
+    /** Returns the page at [url], from the saved copies if it's less than a day old. */
+    suspend fun page(url: String): PageResult =
+        kept(url)?.takeIf { now() - it.savedAt < USABLE_FOR }?.success ?: shared(url)
+
+    /** Loads the pages at [urls] ahead of time, if they haven't been loaded recently. */
+    suspend fun prepare(urls: List<String>) = coroutineScope {
+        for (url in urls) launch {
+            val saved = kept(url)
+            if (saved == null || now() - saved.savedAt > PREPARE_AFTER) shared(url)
+        }
+    }
+
+    fun forgetPages() {
+        synchronized(memory) { memory.clear() }
+        cache?.clear()
+    }
 
     /**
      * Finds the catalog of the library at the address that someone typed.
@@ -41,63 +121,119 @@ class CatalogRepository(private val http: Http) {
 
         for (address in addresses) {
             val (result, response) = load(address, strict = true)
-            if (result is PageResult.Success) return found(result)
+            if (result is PageResult.Success) return found(result, website = null)
             if (response == null) continue
 
             val linked = catalogLinks(response)
             val usual = USUAL_PATHS.mapNotNull { Urls.resolve(response.url, it) }
-            val results = coroutineScope {
-                (linked + usual).distinct().map { async { load(it, strict = true).first } }.awaitAll()
+            val website = Library(siteTitle(response), response.url, LibraryKind.WEBSITE)
+            // A private catalog. Its address is kept, so that it can be opened after signing in.
+            var private = if (result == PageResult.NeedsSignIn) response.url else null
+            val success = withTimeoutOrNull(PROBE_TIME) {
+                firstSuccess((linked + usual).distinct()) { private = private ?: it }
             }
-            results.firstNotNullOfOrNull { it as? PageResult.Success }?.let { return found(it) }
-            val locked = result == PageResult.NeedsSignIn || PageResult.NeedsSignIn in results
-            return if (locked) FindResult.NeedsSignIn else FindResult.NoCatalog
+            if (success != null) return found(success, website.url)
+            return private
+                ?.let { FindResult.NeedsSignIn(Library(website.title, it, website = website.url)) }
+                ?: FindResult.Website(website)
         }
         return FindResult.Unreachable
     }
 
-    suspend fun search(search: Search, words: String): PageResult {
+    /** Tries all [urls] at once and stops at the first catalog, without waiting for the rest. */
+    private suspend fun firstSuccess(urls: List<String>, onSignIn: (url: String) -> Unit): PageResult.Success? {
+        val results = Channel<Pair<String, PageResult>>(Channel.UNLIMITED)
+        val attempts = urls.map { scope.launch { results.send(it to load(it, strict = true).first) } }
+        try {
+            repeat(urls.size) {
+                val (url, result) = results.receive()
+                when (result) {
+                    is PageResult.Success -> return result
+                    PageResult.NeedsSignIn -> onSignIn(url)
+                    else -> Unit
+                }
+            }
+            return null
+        } finally {
+            attempts.forEach { it.cancel() }
+        }
+    }
+
+    /** Turns [words] into the address of a page with results. Null if the library has no search. */
+    suspend fun searchUrl(search: Search, words: String): String? {
         val template = when (search) {
             is Search.Template -> search.template
             is Search.Description -> try {
-                val response = http.get(search.url)
+                val saved = withContext(Dispatchers.IO) { cache?.read(search.url) }
+                    ?.takeIf { it.age < USABLE_FOR }
+                    ?.let { HttpResponse(it.url, 200, it.body) }
+                val response = saved ?: http.get(search.url)
                 if (response.isSuccess) {
+                    if (saved == null) withContext(Dispatchers.IO) { cache?.write(search.url, response) }
                     OpdsParser.parseSearchDescription(response.body, response.url)
                 } else {
                     null
                 }
             } catch (e: IOException) {
                 null
-            } ?: KNOWN_SEARCHES[search.url] ?: return PageResult.NotACatalog
+            } ?: KNOWN_SEARCHES[search.url] ?: return null
         }
-        return page(Urls.search(template, words))
+        return Urls.search(template, words)
     }
 
     /**
      * Adds the downloads from the book's own pages, for catalogs whose lists leave them out.
-     * Returns null if none of those pages could be loaded.
+     * Sends the book again each time more is known, so the first download can be used right away.
+     * Sends nothing if none of those pages could be loaded.
      */
-    suspend fun details(book: CatalogBook): CatalogBook? {
-        if (book.downloads.isNotEmpty() || book.details.isEmpty()) return book
-        val more = coroutineScope {
-            book.details.take(MAX_DETAILS).map { async { page(it) } }.awaitAll()
-        }.mapNotNull { (it as? PageResult.Success)?.page?.singleBook }
-        if (more.isEmpty()) return null
-        return book.copy(
-            summary = book.summary ?: more.firstNotNullOfOrNull { it.summary },
-            downloads = more.flatMap { it.downloads }.distinctBy { it.url }.sorted(),
-            webPage = more.firstNotNullOfOrNull { it.webPage } ?: book.webPage,
-        )
+    fun details(book: CatalogBook): Flow<CatalogBook> = channelFlow {
+        if (book.downloads.isNotEmpty() || book.details.isEmpty()) {
+            send(book)
+            return@channelFlow
+        }
+        val pages = arrayOfNulls<CatalogBook>(MAX_DETAILS)
+        book.details.take(MAX_DETAILS).forEachIndexed { index, url ->
+            launch {
+                val found = (page(url) as? PageResult.Success)?.page?.singleBook ?: return@launch
+                val merged = synchronized(pages) {
+                    pages[index] = found
+                    // Keep the library's own order, whichever page arrives first.
+                    val more = pages.filterNotNull()
+                    book.copy(
+                        summary = book.summary ?: more.firstNotNullOfOrNull { it.summary },
+                        downloads = more.flatMap { it.downloads }.distinctBy { it.url }.sorted(),
+                        webPage = more.firstNotNullOfOrNull { it.webPage } ?: book.webPage,
+                    )
+                }
+                send(merged)
+            }
+        }
     }
 
     suspend fun download(download: Download, target: File, onProgress: (Float?) -> Unit) =
-        http.download(download.url, target, onProgress)
+        http.download(DownloadRequest(download.url), target, onProgress)
 
-    suspend fun image(url: String): ByteArray? = try {
-        http.get(url).takeIf { it.isSuccess }?.body
-    } catch (e: IOException) {
-        null
+    private suspend fun kept(url: String): Kept? {
+        synchronized(memory) { memory[url] }?.let { return it }
+        val saved = withContext(Dispatchers.IO) { cache?.read(url) } ?: return null
+        val page = withContext(Dispatchers.Default) { OpdsParser.parse(saved.body, saved.url) } ?: return null
+        val kept = Kept(PageResult.Success(saved.url, page), saved.body.contentHashCode(), now() - saved.age)
+        synchronized(memory) { memory[url] = kept }
+        return kept
     }
+
+    /** Loads a page once, even if several parts of the app ask for it at the same time. */
+    private suspend fun shared(url: String): PageResult = synchronized(loading) {
+        loading.getOrPut(url) {
+            scope.async {
+                try {
+                    load(url).first
+                } finally {
+                    synchronized(loading) { loading.remove(url) }
+                }
+            }
+        }
+    }.await()
 
     private suspend fun load(url: String, strict: Boolean = false): Pair<PageResult, HttpResponse?> {
         val response = try {
@@ -105,12 +241,23 @@ class CatalogRepository(private val http: Http) {
         } catch (e: IOException) {
             return PageResult.Unreachable to null
         }
-        // Some catalogs are large enough to make the screen stutter if they're read on it.
-        val page = withContext(Dispatchers.Default) {
-            if (response.isSuccess) OpdsParser.parse(response.body, response.url, strict) else null
+        val body = response.body.contentHashCode()
+        val old = synchronized(memory) { memory[url] }
+        val page = when {
+            !response.isSuccess -> null
+            old != null && old.body == body -> old.success.page
+            // Some catalogs are large enough to make the screen stutter if they're read on it.
+            else -> withContext(Dispatchers.Default) { OpdsParser.parse(response.body, response.url, strict) }
         }
         val result = when {
-            page != null -> PageResult.Success(response.url, page)
+            page != null -> {
+                val success = PageResult.Success(response.url, page)
+                for (address in setOf(url, response.url)) {
+                    synchronized(memory) { memory[address] = Kept(success, body, now()) }
+                    withContext(Dispatchers.IO) { cache?.write(address, response) }
+                }
+                success
+            }
             response.status == 401 -> PageResult.NeedsSignIn
             response.status >= 500 -> PageResult.Unreachable
             else -> PageResult.NotACatalog
@@ -118,8 +265,21 @@ class CatalogRepository(private val http: Http) {
         return result to response
     }
 
-    private fun found(result: PageResult.Success) =
-        FindResult.Found(Library(result.page.title, result.url))
+    private fun found(result: PageResult.Success, website: String?) =
+        FindResult.Found(Library(result.page.title, result.url, website = website))
+
+    private fun siteTitle(response: HttpResponse): String {
+        val title = TITLE.find(response.body.decodeToString())?.groupValues?.get(1)
+            ?.let(OpdsParser::plainText)
+            // Many sites add a slogan after their name.
+            ?.split(" | ", " - ", " – ", " — ", " :: ")
+            ?.map { it.trim() }
+        val host = Urls.host(response.url)
+        val name = host.substringBefore('.').lowercase()
+        return title?.find { name in it.lowercase().filter(Char::isLetterOrDigit) }
+            ?: title?.firstOrNull { it.isNotEmpty() && response.isSuccess }
+            ?: host
+    }
 
     /** Finds catalogs that a web page announces in its header. */
     private fun catalogLinks(response: HttpResponse): List<String> =
@@ -132,9 +292,15 @@ class CatalogRepository(private val http: Http) {
             .toList()
 
     private companion object {
+        const val MINUTE = 60_000L
+        const val FRESH_FOR = 10 * MINUTE
+        const val PREPARE_AFTER = 6 * 60 * MINUTE
+        const val USABLE_FOR = 24 * 60 * MINUTE
+        const val PROBE_TIME = 8_000L
         const val MAX_DETAILS = 4
         val LINK_TAG = Regex("(?i)<link\\s[^>]*>")
         val HREF = Regex("(?i)href\\s*=\\s*[\"']([^\"']+)[\"']")
+        val TITLE = Regex("(?is)<title[^>]*>(.*?)</title>")
 
         val USUAL_PATHS = listOf(
             "/opds",

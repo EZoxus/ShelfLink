@@ -1,15 +1,21 @@
 package app.shelflink.reader.catalog
 
 import app.shelflink.reader.data.BookFormat
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
 
 class CatalogRepositoryTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
 
     private val home = "https://www.gutenberg.org/ebooks.opds/"
     private val webPage = "<html><head></head><body>Welcome</body></html>".toByteArray()
@@ -21,8 +27,8 @@ class CatalogRepositoryTest {
             home to HttpResponse(home, 200, sample("gutenberg-home.xml")),
         )
         assertEquals(
-            FindResult.Found(Library("Project Gutenberg", home)),
-            CatalogRepository(site).find("gutenberg.org"),
+            FindResult.Found(Library("Project Gutenberg", home, website = "https://www.gutenberg.org/")),
+            repository(site).find("gutenberg.org"),
         )
     }
 
@@ -35,36 +41,46 @@ class CatalogRepositoryTest {
             "https://a.org" to HttpResponse("https://a.org/", 200, page),
             place to HttpResponse(place, 200, sample("gutenberg-home.xml")),
         )
-        assertEquals(FindResult.Found(Library("Project Gutenberg", place)), CatalogRepository(site).find("a.org"))
+        assertEquals(
+            FindResult.Found(Library("Project Gutenberg", place, website = "https://a.org/")),
+            repository(site).find("a.org"),
+        )
     }
 
     @Test
     fun `falls back to an insecure address for a home server`() = runTest {
         val url = "http://192.168.1.20:8083/opds"
         val site = FakeHttp(url to HttpResponse(url, 200, sample("gutenberg-home.xml")))
-        assertTrue(CatalogRepository(site).find("192.168.1.20:8083/opds") is FindResult.Found)
+        assertTrue(repository(site).find("192.168.1.20:8083/opds") is FindResult.Found)
     }
 
     @Test
-    fun `says why a library could not be added`() = runTest {
+    fun `a site without a catalog is added as a website`() = runTest {
         val site = FakeHttp(
             "https://plain.org" to HttpResponse("https://plain.org/", 200, webPage),
             "https://private.org" to HttpResponse("https://private.org/", 200, webPage),
             "https://private.org/opds" to HttpResponse("https://private.org/opds", 401, ByteArray(0)),
         )
-        val catalogs = CatalogRepository(site)
-        assertEquals(FindResult.NoCatalog, catalogs.find("plain.org"))
-        assertEquals(FindResult.NeedsSignIn, catalogs.find("private.org"))
+        val catalogs = repository(site)
+        assertEquals(
+            FindResult.Website(Library("plain.org", "https://plain.org/", LibraryKind.WEBSITE)),
+            catalogs.find("plain.org"),
+        )
+        assertEquals(
+            FindResult.NeedsSignIn(Library("private.org", "https://private.org/opds", website = "https://private.org/")),
+            catalogs.find("private.org"),
+        )
         assertEquals(FindResult.Unreachable, catalogs.find("offline.org"))
         assertEquals(FindResult.InvalidAddress, catalogs.find("not an address"))
     }
 
     @Test
     fun `searches Project Gutenberg even though its search file is missing`() = runTest {
-        val results = "https://www.gutenberg.org/ebooks/search.opds/?query=alice"
-        val site = FakeHttp(results to HttpResponse(results, 200, sample("gutenberg-search.xml")))
         val search = Search.Description("https://www.gutenberg.org/catalog/osd-books.xml")
-        assertTrue(CatalogRepository(site).search(search, "alice") is PageResult.Success)
+        assertEquals(
+            "https://www.gutenberg.org/ebooks/search.opds/?query=alice",
+            repository(FakeHttp()).searchUrl(search, "alice"),
+        )
     }
 
     @Test
@@ -74,25 +90,73 @@ class CatalogRepositoryTest {
             "https://a.org/2" to HttpResponse("https://a.org/2", 200, sample("archive-edition.json")),
         )
         val book = CatalogBook("Alice", details = listOf("https://a.org/1", "https://a.org/2", "https://a.org/gone"))
-        val complete = CatalogRepository(site).details(book)!!
+        val complete = repository(site).details(book).toList().last()
         assertEquals(listOf(BookFormat.EPUB, BookFormat.PDF), complete.downloads.map { it.format })
     }
 
     @Test
     fun `says when a book's editions can't be loaded`() = runTest {
         val book = CatalogBook("Alice", details = listOf("https://a.org/1"))
-        assertNull(CatalogRepository(FakeHttp()).details(book))
+        assertEquals(emptyList<CatalogBook>(), repository(FakeHttp()).details(book).toList())
     }
+
+    @Test
+    fun `a website keeps its name, without the slogan`() = runTest {
+        val page = "<html><head><title>Read for free | Corner Books</title></head></html>".toByteArray()
+        val site = FakeHttp("https://cornerbooks.org" to HttpResponse("https://cornerbooks.org/", 200, page))
+        val found = repository(site).find("cornerbooks.org") as FindResult.Website
+        assertEquals("Corner Books", found.library.title)
+    }
+
+    @Test
+    fun `a site that refuses the app still opens as a website`() = runTest {
+        val site = FakeHttp("https://shy.org" to HttpResponse("https://shy.org/", 403, ByteArray(0)))
+        assertTrue(repository(site).find("shy.org") is FindResult.Website)
+    }
+
+    @Test
+    fun `a page that was seen before is shown at once, and then renewed`() = runTest {
+        val site = FakeHttp(home to HttpResponse(home, 200, sample("gutenberg-home.xml")))
+        var time = 0L
+        val catalogs = CatalogRepository(site, backgroundScope, PageCache(folder.root) { time }) { time }
+        catalogs.page(home)
+        assertEquals(listOf(PageState.CURRENT), catalogs.states())
+        assertEquals("a fresh page isn't loaded again", 1, site.requests)
+
+        time += 60 * 60_000
+        assertEquals(listOf(PageState.REFRESHING, PageState.CURRENT), catalogs.states())
+        assertEquals(2, site.requests)
+    }
+
+    @Test
+    fun `a saved page is still there after a restart without a connection`() = runTest {
+        val site = FakeHttp(home to HttpResponse(home, 200, sample("gutenberg-home.xml")))
+        var time = 0L
+        CatalogRepository(site, backgroundScope, PageCache(folder.root) { time }) { time }.page(home)
+
+        time += 60 * 60_000
+        val restarted = CatalogRepository(FakeHttp(), backgroundScope, PageCache(folder.root) { time }) { time }
+        assertEquals(listOf(PageState.REFRESHING, PageState.OFFLINE), restarted.states())
+    }
+
+    private suspend fun CatalogRepository.states() = pages(home).toList().map { (it as PageResult.Success).state }
+
+    private fun TestScope.repository(http: Http) = CatalogRepository(http, backgroundScope)
 
     /** Knows only the given addresses. Everything else on their sites is missing, and other sites are offline. */
     private class FakeHttp(vararg pages: Pair<String, HttpResponse>) : Http {
         private val pages = pages.toMap()
         private val sites = (pages.map { it.first } + pages.map { it.second.url }).map(::site).toSet()
 
-        override suspend fun get(url: String): HttpResponse = pages[url]
-            ?: if (site(url) in sites) HttpResponse(url, 404, ByteArray(0)) else throw IOException("Offline")
+        var requests = 0
 
-        override suspend fun download(url: String, target: File, onProgress: (Float?) -> Unit) =
+        override suspend fun get(url: String): HttpResponse {
+            requests++
+            return pages[url]
+                ?: if (site(url) in sites) HttpResponse(url, 404, ByteArray(0)) else throw IOException("Offline")
+        }
+
+        override suspend fun download(request: DownloadRequest, target: File, onProgress: (Float?) -> Unit) =
             throw IOException("Not used")
 
         private fun site(url: String) = url.split('/').take(3).joinToString("/")

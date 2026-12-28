@@ -42,7 +42,7 @@ import app.shelflink.reader.R
 import app.shelflink.reader.data.BookFormat
 import app.shelflink.reader.data.Bookmark
 import app.shelflink.reader.data.ReadingSettings
-import org.readium.r2.navigator.preferences.Theme
+import app.shelflink.reader.data.PageTheme
 import org.readium.r2.shared.publication.Link
 import org.readium.r2.shared.publication.Locator
 import kotlin.math.roundToInt
@@ -272,23 +272,16 @@ private fun TextSettings(model: ReaderViewModel) {
         }
         Text(stringResource(R.string.theme), style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (theme in Theme.entries) {
+            for (theme in PageTheme.entries) {
                 FilterChip(
                     selected = settings.theme == theme,
                     onClick = { model.updateSettings(settings.copy(theme = theme)) },
-                    label = { Text(stringResource(theme.label)) },
+                    label = { Text(theme.name) },
                 )
             }
         }
     }
 }
-
-private val Theme.label: Int
-    get() = when (this) {
-        Theme.LIGHT -> R.string.theme_light
-        Theme.DARK -> R.string.theme_dark
-        Theme.SEPIA -> R.string.theme_sepia
-    }
 
 @Composable
 private fun SheetMessage(text: String) {

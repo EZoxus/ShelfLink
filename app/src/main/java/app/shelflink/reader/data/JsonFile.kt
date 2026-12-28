@@ -12,7 +12,12 @@ class JsonFile<T>(
     private val serializer: KSerializer<T>,
     private val default: () -> T,
 ) {
-    private val json = Json { ignoreUnknownKeys = true }
+    // Unknown fields and values can come from a newer version of the app. Skipping them is better
+    // than losing the whole file.
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     fun read(): T {
         if (!file.exists()) return default()

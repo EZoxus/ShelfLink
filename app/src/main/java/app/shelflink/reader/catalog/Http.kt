@@ -1,15 +1,18 @@
 package app.shelflink.reader.catalog
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Dispatcher
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
 import java.io.File
 import java.io.IOException
-import java.io.InputStream
-import java.net.HttpURLConnection
-import java.net.URL
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resumeWithException
 
 class HttpResponse(
     /** The final address, after any redirects. */
@@ -25,85 +28,112 @@ interface Http {
     suspend fun get(url: String): HttpResponse
 
     /** Saves the response in [target]. [onProgress] gets a value from 0 to 1, if it's known. */
-    suspend fun download(url: String, target: File, onProgress: (Float?) -> Unit)
+    suspend fun download(request: DownloadRequest, target: File, onProgress: (Float?) -> Unit)
 }
 
-class UrlConnectionHttp : Http {
+/** What to download. A website often only gives the file to the browser that asked for it. */
+data class DownloadRequest(
+    val url: String,
+    val userAgent: String? = null,
+    val referer: String? = null,
+    /** Returns the browser's cookies for an address. Asked again after every redirect. */
+    val cookies: ((url: String) -> String?)? = null,
+)
 
-    override suspend fun get(url: String): HttpResponse = request(url) { connection, status ->
-        val body = (if (status < 400) connection.inputStream else connection.errorStream)
-            ?.use { it.readUpTo(MAX_PAGE_SIZE) }
-        HttpResponse(connection.url.toString(), status, body ?: ByteArray(0))
-    }
+/** The server answered, but not with a file. */
+class HttpStatusException(val status: Int) : IOException("The server answered $status")
 
-    override suspend fun download(url: String, target: File, onProgress: (Float?) -> Unit): Unit =
-        request(url) { connection, status ->
-            if (status !in 200..299) throw IOException("The server answered $status")
-            val total = connection.contentLengthLong
+/**
+ * Creates the one client that the whole app shares.
+ *
+ * Setting up a secure connection takes several trips to the server, so sharing one client, and
+ * with it the open connections, is what makes a page with many covers load quickly.
+ */
+fun createHttpClient(signInHeader: (HttpUrl) -> String? = { null }): OkHttpClient =
+    OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .dispatcher(Dispatcher().apply { maxRequestsPerHost = 8 })
+        // A network interceptor runs again for each redirect, so a password only ever goes to the
+        // server that it belongs to.
+        .addNetworkInterceptor { chain ->
+            val request = chain.request()
+            val header = signInHeader(request.url)
+            chain.proceed(
+                if (header == null) request else request.newBuilder().header("Authorization", header).build()
+            )
+        }
+        .addNetworkInterceptor { chain ->
+            val request = chain.request()
+            val cookies = request.tag(DownloadRequest::class.java)?.cookies?.invoke(request.url.toString())
+            chain.proceed(
+                if (cookies == null) request else request.newBuilder().header("Cookie", cookies).build()
+            )
+        }
+        .build()
+
+class OkHttp(private val client: OkHttpClient) : Http {
+
+    override suspend fun get(url: String): HttpResponse =
+        client.newCall(request(url).header("Accept", ACCEPT).build()).await { response ->
+            val source = response.body.source()
+            if (source.request(MAX_PAGE_SIZE + 1)) throw IOException("The page is too large")
+            HttpResponse(response.request.url.toString(), response.code, source.buffer.readByteArray())
+        }
+
+    override suspend fun download(request: DownloadRequest, target: File, onProgress: (Float?) -> Unit) {
+        val call = client.newCall(
+            request(request.url)
+                .tag(DownloadRequest::class.java, request)
+                .apply {
+                    request.userAgent?.let { header("User-Agent", it) }
+                    request.referer?.let { header("Referer", it) }
+                }
+                .build()
+        )
+        call.await { response ->
+            if (!response.isSuccessful) throw HttpStatusException(response.code)
+            val total = response.body.contentLength()
+            var done = 0L
+            var shown = -1
             onProgress(if (total > 0) 0f else null)
-            connection.inputStream.use { input ->
-                target.outputStream().use { output ->
+            target.outputStream().use { output ->
+                response.body.byteStream().use { input ->
                     val buffer = ByteArray(64 * 1024)
-                    var done = 0L
                     while (true) {
-                        coroutineContext.ensureActive()
                         val read = input.read(buffer)
                         if (read < 0) break
                         output.write(buffer, 0, read)
                         done += read
-                        if (total > 0) onProgress((done.toFloat() / total).coerceAtMost(1f))
+                        val percent = if (total > 0) (done * 100 / total).toInt().coerceAtMost(100) else -1
+                        if (percent != shown) {
+                            shown = percent
+                            onProgress(percent / 100f)
+                        }
                     }
-                    if (total > 0 && done < total) throw IOException("The download was cut off")
                 }
             }
         }
-
-    private suspend fun <T> request(
-        url: String,
-        read: suspend CoroutineScope.(HttpURLConnection, Int) -> T,
-    ): T = withContext(Dispatchers.IO) {
-        var address = url
-        repeat(MAX_REDIRECTS) {
-            val connection = URL(address).openConnection() as? HttpURLConnection
-                ?: throw IOException("Not a web address")
-            try {
-                // Android doesn't follow redirects between http and https by itself.
-                connection.instanceFollowRedirects = false
-                connection.connectTimeout = 15_000
-                connection.readTimeout = 30_000
-                connection.setRequestProperty("User-Agent", "ShelfLink")
-                connection.setRequestProperty("Accept", ACCEPT)
-                val status = connection.responseCode
-                val location = connection.getHeaderField("Location")
-                if (status !in REDIRECTS || location == null) {
-                    return@withContext read(this, connection, status)
-                }
-                address = Urls.resolve(address, location) ?: throw IOException("Bad redirect")
-            } catch (e: IllegalArgumentException) {
-                // Android throws this for some addresses that can't exist.
-                throw IOException(e)
-            } finally {
-                connection.disconnect()
-            }
-        }
-        throw IOException("Too many redirects")
     }
 
-    private fun InputStream.readUpTo(limit: Int): ByteArray {
-        val output = ByteArrayOutputStream()
-        val buffer = ByteArray(16 * 1024)
-        while (true) {
-            val read = read(buffer)
-            if (read < 0) return output.toByteArray()
-            output.write(buffer, 0, read)
-            if (output.size() > limit) throw IOException("The page is too large")
-        }
-    }
+    private fun request(url: String): Request.Builder =
+        Request.Builder()
+            .url(url.toHttpUrlOrNull() ?: throw IOException("Not a web address"))
+            .header("User-Agent", "ShelfLink")
 
     private companion object {
-        const val MAX_REDIRECTS = 10
-        const val MAX_PAGE_SIZE = 16 * 1024 * 1024
+        const val MAX_PAGE_SIZE = 16L * 1024 * 1024
         const val ACCEPT = "application/opds+json, application/atom+xml, */*;q=0.8"
-        val REDIRECTS = setOf(301, 302, 303, 307, 308)
     }
+}
+
+/** Runs the call, and stops it if the coroutine is cancelled. [read] runs on a network thread. */
+private suspend fun <T> Call.await(read: (Response) -> T): T = suspendCancellableCoroutine { waiting ->
+    waiting.invokeOnCancellation { cancel() }
+    enqueue(object : Callback {
+        override fun onFailure(call: Call, e: IOException) = waiting.resumeWithException(e)
+
+        override fun onResponse(call: Call, response: Response) =
+            waiting.resumeWith(runCatching { response.use(read) })
+    })
 }

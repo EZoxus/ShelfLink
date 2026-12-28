@@ -87,7 +87,7 @@ object OpdsParser {
         authors: List<String>,
         summary: String?,
         links: List<Link>,
-        cover: String?,
+        images: Images,
     ): CatalogBook {
         val downloads = links.mapNotNull { it.toDownload() }.distinctBy { it.url }.sorted()
         val offers = links.filter { it.isAcquisition && it.toDownload() == null }
@@ -101,12 +101,15 @@ object OpdsParser {
             title = title,
             authors = authors,
             summary = summary?.takeIf { it.isNotBlank() },
-            cover = cover,
+            cover = images.cover,
+            thumbnail = images.thumbnail,
             downloads = downloads,
             webPage = webPage?.url,
             details = details.map { it.url }.distinct(),
         )
     }
+
+    private class Images(val cover: String?, val thumbnail: String?)
 
     private fun page(title: String?, url: String, links: List<Link>, sections: List<Section>) =
         CatalogPage(
@@ -129,6 +132,7 @@ object OpdsParser {
             books.first().copy(
                 summary = books.mapNotNull { it.summary }.maxByOrNull { it.length },
                 cover = books.firstNotNullOfOrNull { it.cover },
+                thumbnail = books.firstNotNullOfOrNull { it.thumbnail },
                 downloads = books.flatMap { it.downloads }.distinctBy { it.url }.sorted(),
                 webPage = books.firstNotNullOfOrNull { it.webPage },
                 details = books.flatMap { it.details }.distinct(),
@@ -164,17 +168,29 @@ object OpdsParser {
             val target = links.find { it.isCatalog && "subsection" in it.rels }
                 ?: links.find { it.isCatalog && !it.isImage }
                 ?: return null
-            return Folder(title, target.url, description?.takeIf { it.isNotEmpty() })
+            return Folder(
+                title = title,
+                url = target.url,
+                subtitle = description?.takeIf { it.isNotEmpty() },
+                thumbnail = links.find { it.isImage }?.url ?: gutenbergCover(target.url),
+            )
         }
         val images = links.filter { it.isImage }
+        val full = (images.find { "$OPDS/image" in it.rels } ?: images.firstOrNull())?.url
+        val small = images.find { "$OPDS/image/thumbnail" in it.rels || "$OPDS/thumbnail" in it.rels }?.url
         return book(
             title = title,
             authors = children("author").mapNotNull { it.child("name")?.text }.filter { it.isNotEmpty() },
             summary = description,
             links = links,
-            cover = (images.find { "$OPDS/image" in it.rels } ?: images.firstOrNull())?.url,
+            images = Images(full, small ?: full),
         )
     }
+
+    /** Project Gutenberg's lists have no covers, but their addresses follow from the book's number. */
+    private fun gutenbergCover(url: String): String? =
+        GUTENBERG_BOOK.matchEntire(url)?.groupValues?.get(1)
+            ?.let { "https://www.gutenberg.org/cache/epub/$it/pg$it.cover.small.jpg" }
 
     private fun Element.links(base: String): List<Link> = children("link").mapNotNull { link ->
         Link(
@@ -272,8 +288,23 @@ object OpdsParser {
             },
             summary = metadata["description"].string()?.withoutTags(),
             links = links("links", base),
-            cover = links("images", base).firstOrNull()?.url,
+            images = images(base),
         )
+    }
+
+    /** Picks the smallest picture that is still sharp, for the book's page and for lists. */
+    private fun JsonObject.images(base: String): Images {
+        val images = objects("images").mapNotNull { image ->
+            val url = Urls.resolve(base, image["href"].string() ?: return@mapNotNull null)
+            url?.let { it to (image["width"].string()?.toIntOrNull() ?: 0) }
+        }
+        fun best(width: Int) = images.filter { it.second >= width }.minByOrNull { it.second }?.first
+        val first = images.firstOrNull()?.first
+        val full = best(500) ?: first
+        // Open Library only mentions its large covers, but it has every cover in three sizes.
+        val openLibrary = images.find { OPEN_LIBRARY_COVER.containsMatchIn(it.first) }?.first
+            ?.let { OPEN_LIBRARY_COVER.replace(it, "$1-M.jpg") }
+        return Images(full, openLibrary ?: best(150) ?: first)
     }
 
     private fun JsonObject.links(key: String, base: String): List<Link> = objects(key).mapNotNull {
@@ -308,17 +339,27 @@ object OpdsParser {
 
     // Text
 
-    private fun String.collapse() = replace(Regex("\\s+"), " ").trim()
+    /** Turns a piece of HTML into plain text. */
+    fun plainText(html: String): String = html.withoutTags()
+
+    private fun String.collapse() = replace(SPACES, " ").trim()
 
     private fun String.withoutTags() = this
-        .replace(Regex("(?i)</p>|<br ?/?>"), "\u0000")
-        .replace(Regex("<[^>]+>"), "")
+        .replace(LINE_ENDS, "\u0000")
+        .replace(TAGS, "")
         .split('\u0000')
         .map { it.collapse() }
         .filter { it.isNotEmpty() }
         .joinToString("\n\n")
-        .replace("&nbsp;", " ").replace("&quot;", "\"").replace("&#39;", "'")
+        .replace("&nbsp;", " ").replace("&quot;", "\"").replace("&#39;", "'").replace("&#039;", "'")
         .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+
+    // Creating these is slow, and a page can need them thousands of times.
+    private val SPACES = Regex("\\s+")
+    private val LINE_ENDS = Regex("(?i)</p>|<br ?/?>")
+    private val TAGS = Regex("<[^>]+>")
+    private val GUTENBERG_BOOK = Regex("https://www\\.gutenberg\\.org/ebooks/(\\d+)\\.opds")
+    private val OPEN_LIBRARY_COVER = Regex("(covers\\.openlibrary\\.org/.+)-L\\.jpg")
 
     private const val OPDS = "http://opds-spec.org"
     private const val ACQUISITION = "$OPDS/acquisition"

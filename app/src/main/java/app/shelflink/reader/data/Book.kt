@@ -3,9 +3,9 @@ package app.shelflink.reader.data
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class BookFormat(val extension: String) {
-    EPUB("epub"),
-    PDF("pdf"),
+enum class BookFormat(val extension: String, val mediaType: String) {
+    EPUB("epub", "application/epub+zip"),
+    PDF("pdf", "application/pdf"),
 }
 
 @Serializable
@@ -32,4 +32,12 @@ data class Book(
     /** How far through the book the reader is, from 0 to 1. */
     val progress: Double? = null,
     val bookmarks: List<Bookmark> = emptyList(),
-)
+    val finishedAt: Long? = null,
+    val isFavourite: Boolean = false,
+    /** The web page that the book is from. */
+    val source: String? = null,
+    val language: String? = null,
+) {
+    val isFinished get() = finishedAt != null
+    val isStarted get() = !isFinished && (progress ?: 0.0) > 0.0
+}

@@ -46,7 +46,7 @@ class ReaderViewModel(
     /** Where the reader is now. Null until the book is on screen. */
     val location: StateFlow<Locator?> = _location.asStateFlow()
 
-    val settings = app.settings.settings
+    val settings = app.readingSettings.settings
 
     val bookmarks = app.books.books
         .map { books -> books?.find { it.id == bookId }?.bookmarks.orEmpty() }
@@ -123,7 +123,7 @@ class ReaderViewModel(
     }
 
     fun updateSettings(settings: ReadingSettings) =
-        app.settings.update(settings)
+        app.readingSettings.update { settings }
 
     override fun onCleared() {
         (_state.value as? ReaderState.Ready)?.publication?.close()

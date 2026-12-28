@@ -58,15 +58,15 @@ class BookImporter(
     }
 
     /** Adds a downloaded file. [name] is the title to use if the book has none. */
-    suspend fun import(file: File, name: String): ImportResult = withContext(Dispatchers.IO) {
+    suspend fun import(file: File, name: String, source: String? = null): ImportResult = withContext(Dispatchers.IO) {
         try {
-            importFile(file, copy(file.inputStream(), target = null), name)
+            importFile(file, copy(file.inputStream(), target = null), name, source)
         } catch (e: IOException) {
             ImportResult.StorageProblem
         }
     }
 
-    private suspend fun importFile(file: File, hash: String, name: String?): ImportResult {
+    private suspend fun importFile(file: File, hash: String, name: String?, source: String? = null): ImportResult {
         store.get(hash)?.let { return ImportResult.AlreadyAdded(it) }
 
         val format = when (val kind = FileInspector.inspect(file)) {
@@ -81,7 +81,7 @@ class BookImporter(
         }
         val (book, cover) = try {
             val cover = publication.coverJpeg()
-            publication.toBook(hash, format, name, hasCover = cover != null) to cover
+            publication.toBook(hash, format, name, hasCover = cover != null).copy(source = source) to cover
         } finally {
             publication.close()
         }
@@ -101,6 +101,7 @@ class BookImporter(
             author = metadata.authors.joinToString { it.name }.takeIf { it.isNotBlank() },
             format = format,
             hasCover = hasCover,
+            language = metadata.languages.firstOrNull(),
             addedAt = System.currentTimeMillis(),
         )
     }

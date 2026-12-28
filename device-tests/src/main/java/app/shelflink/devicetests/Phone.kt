@@ -81,7 +81,10 @@ class Phone {
     }
 
     fun type(text: String) {
-        see(By.clazz("android.widget.EditText")).text = text
+        val field = see(By.clazz("android.widget.EditText"))
+        // Setting the text alone doesn't give the field the keyboard, and Enter needs it.
+        field.click()
+        field.text = text
     }
 
     fun has(pattern: String) = device.hasObject(By.text(Pattern.compile(pattern, Pattern.DOTALL)))
