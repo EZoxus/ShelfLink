@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "app.shelflink.reader"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "app.shelflink.reader"

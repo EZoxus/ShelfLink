@@ -39,8 +39,8 @@ data class ReadingLog(
         return copy(days = days + (day.toString() to books + (bookId to (books[bookId] ?: 0) + seconds)))
     }
 
-    private companion object {
-        const val STREAK_SECONDS = 60
+    companion object {
+        private const val STREAK_SECONDS = 60
     }
 }
 

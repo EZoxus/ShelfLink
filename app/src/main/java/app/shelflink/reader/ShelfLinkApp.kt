@@ -18,6 +18,10 @@ import app.shelflink.reader.data.NoteStore
 import app.shelflink.reader.data.ReadingLogStore
 import app.shelflink.reader.data.appSettingsStore
 import app.shelflink.reader.data.readingSettingsStore
+import app.shelflink.reader.speech.PhoneSpeechEngine
+import app.shelflink.reader.speech.Sentence
+import app.shelflink.reader.speech.SpeechPlayer
+import app.shelflink.reader.speech.SpeechService
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -29,6 +33,10 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.io.File
 
 class ShelfLinkApp : Application(), SingletonImageLoader.Factory {
@@ -55,6 +63,34 @@ class ShelfLinkApp : Application(), SingletonImageLoader.Factory {
     val importer by lazy { BookImporter(this, books, opener) }
     val backup by lazy { Backup(books, notes, collections, readingLog, libraries, cacheDir) }
 
+    private val speechEngine by lazy { PhoneSpeechEngine(this) }
+
+    /** Reads books aloud. It's here because it goes on when the reader closes. */
+    val speech by lazy {
+        SpeechPlayer(
+            scope,
+            speechEngine,
+            readingSettings.settings.map { it.speech }.stateIn(scope, SharingStarted.Eagerly, readingSettings.settings.value.speech),
+            onStarted = { SpeechService.start(this) },
+            onProgress = { bookId, sentence, seconds -> saveListening(bookId, sentence, seconds) },
+            onFinished = { bookId ->
+                scope.launch {
+                    books.update(bookId) { it.copy(progress = 1.0, finishedAt = it.finishedAt ?: System.currentTimeMillis()) }
+                }
+            },
+        )
+    }
+
+    fun voicesFor(language: String?) = speechEngine.voicesFor(language)
+
+    private fun saveListening(bookId: String, sentence: Sentence, seconds: Int) {
+        scope.launch {
+            readingLog.add(bookId, seconds)
+            val place = sentence.place ?: return@launch
+            books.update(bookId) { it.copy(locator = place.toJSON().toString(), progress = place.locations.totalProgression ?: it.progress) }
+        }
+    }
+
     val signIns by lazy { SignIns(this) }
     private val httpClient by lazy { createHttpClient(signIns::header) }
     private val http by lazy { OkHttp(httpClient) }
@@ -74,6 +110,7 @@ class ShelfLinkApp : Application(), SingletonImageLoader.Factory {
 
     /** Removes a book with everything that belongs to it. Its reading time stays in the statistics. */
     suspend fun removeBook(id: String) {
+        if (speech.state.value?.book?.id == id) speech.stop()
         books.remove(id)
         notes.removeBook(id)
         collections.removeBook(id)

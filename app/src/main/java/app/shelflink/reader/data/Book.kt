@@ -37,7 +37,16 @@ data class Book(
     /** The web page that the book is from. */
     val source: String? = null,
     val language: String? = null,
+    /** How much was read while the time was measured, to work out how long the rest takes. */
+    val measuredProgress: Double = 0.0,
+    val measuredSeconds: Int = 0,
 ) {
     val isFinished get() = finishedAt != null
     val isStarted get() = !isFinished && (progress ?: 0.0) > 0.0
+
+    /** Seconds until the end at this reader's own speed, or null if it isn't known yet. */
+    fun secondsLeft(progress: Double): Int? {
+        if (measuredProgress < 0.01 || measuredSeconds < 120) return null
+        return ((1 - progress) * measuredSeconds / measuredProgress).toInt()
+    }
 }

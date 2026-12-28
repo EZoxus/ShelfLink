@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import java.io.File
 
-/** A highlight, a note, or both. In a PDF, a note belongs to a whole page. */
+/** A highlight, a note, or both. */
 @Serializable
 data class Note(
     val id: String,
@@ -26,8 +26,14 @@ data class Note(
     val progress: Double? = null,
     /** The page of a PDF, counted from 1. */
     val page: Int? = null,
+    /** Where the words are on the page of a PDF, one box for each line. */
+    val boxes: List<PageBox> = emptyList(),
     val createdAt: Long,
 )
+
+/** A rectangle on a page. All values are parts of the page's size, from 0 to 1. */
+@Serializable
+data class PageBox(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
 @Serializable
 enum class NoteColor(val rgb: Int) {
