@@ -1,9 +1,11 @@
 package app.shelflink.reader.catalog
 
 import app.shelflink.reader.data.BookFormat
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -28,7 +30,7 @@ class CatalogRepositoryTest {
         )
         assertEquals(
             FindResult.Found(Library("Project Gutenberg", home, website = "https://www.gutenberg.org/")),
-            repository(site).find("gutenberg.org"),
+            find(site, "gutenberg.org"),
         )
     }
 
@@ -43,7 +45,7 @@ class CatalogRepositoryTest {
         )
         assertEquals(
             FindResult.Found(Library("Project Gutenberg", place, website = "https://a.org/")),
-            repository(site).find("a.org"),
+            find(site, "a.org"),
         )
     }
 
@@ -51,7 +53,7 @@ class CatalogRepositoryTest {
     fun `falls back to an insecure address for a home server`() = runTest {
         val url = "http://192.168.1.20:8083/opds"
         val site = FakeHttp(url to HttpResponse(url, 200, sample("gutenberg-home.xml")))
-        assertTrue(repository(site).find("192.168.1.20:8083/opds") is FindResult.Found)
+        assertTrue(find(site, "192.168.1.20:8083/opds") is FindResult.Found)
     }
 
     @Test
@@ -61,17 +63,16 @@ class CatalogRepositoryTest {
             "https://private.org" to HttpResponse("https://private.org/", 200, webPage),
             "https://private.org/opds" to HttpResponse("https://private.org/opds", 401, ByteArray(0)),
         )
-        val catalogs = repository(site)
         assertEquals(
             FindResult.Website(Library("plain.org", "https://plain.org/", LibraryKind.WEBSITE)),
-            catalogs.find("plain.org"),
+            find(site, "plain.org"),
         )
         assertEquals(
             FindResult.NeedsSignIn(Library("private.org", "https://private.org/opds", website = "https://private.org/")),
-            catalogs.find("private.org"),
+            find(site, "private.org"),
         )
-        assertEquals(FindResult.Unreachable, catalogs.find("offline.org"))
-        assertEquals(FindResult.InvalidAddress, catalogs.find("not an address"))
+        assertEquals(FindResult.Unreachable, find(site, "offline.org"))
+        assertEquals(FindResult.InvalidAddress, find(site, "not an address"))
     }
 
     @Test
@@ -104,14 +105,14 @@ class CatalogRepositoryTest {
     fun `a website keeps its name, without the slogan`() = runTest {
         val page = "<html><head><title>Read for free | Corner Books</title></head></html>".toByteArray()
         val site = FakeHttp("https://cornerbooks.org" to HttpResponse("https://cornerbooks.org/", 200, page))
-        val found = repository(site).find("cornerbooks.org") as FindResult.Website
+        val found = find(site, "cornerbooks.org") as FindResult.Website
         assertEquals("Corner Books", found.library.title)
     }
 
     @Test
     fun `a site that refuses the app still opens as a website`() = runTest {
         val site = FakeHttp("https://shy.org" to HttpResponse("https://shy.org/", 403, ByteArray(0)))
-        assertTrue(repository(site).find("shy.org") is FindResult.Website)
+        assertTrue(find(site, "shy.org") is FindResult.Website)
     }
 
     @Test
@@ -140,6 +141,10 @@ class CatalogRepositoryTest {
     }
 
     private suspend fun CatalogRepository.states() = pages(home).toList().map { (it as PageResult.Success).state }
+
+    /** Finding a catalog has a time limit, and the test's simulated clock would skip past it. */
+    private suspend fun TestScope.find(site: Http, address: String) =
+        withContext(Dispatchers.Default) { repository(site).find(address) }
 
     private fun TestScope.repository(http: Http) = CatalogRepository(http, backgroundScope)
 

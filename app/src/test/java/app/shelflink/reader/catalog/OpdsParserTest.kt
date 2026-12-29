@@ -24,7 +24,11 @@ class OpdsParserTest {
     @Test
     fun `reads Project Gutenberg's search results and their next page`() {
         val page = parse("gutenberg-search.xml", "https://www.gutenberg.org/ebooks/search.opds/?query=alice")
-        assertTrue(Folder("Through the Looking-Glass", "https://www.gutenberg.org/ebooks/12.opds", "Lewis Carroll") in page.items)
+        val expected = Folder(
+            "Through the Looking-Glass", "https://www.gutenberg.org/ebooks/12.opds", "Lewis Carroll",
+            thumbnail = "https://www.gutenberg.org/cache/epub/12/pg12.cover.small.jpg",
+        )
+        assertTrue(expected in page.items)
         assertEquals("https://www.gutenberg.org/ebooks/search.opds/?query=alice&start_index=26", page.next)
     }
 

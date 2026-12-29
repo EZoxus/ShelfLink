@@ -137,7 +137,7 @@ private class PageReader : PDFTextStripper() {
     override fun writeString(string: String, positions: List<TextPosition>) {
         for (position in positions) {
             val letters = position.unicode ?: continue
-            val sideways = position.rotation.toInt() % 180 != 0
+            val sideways = position.rotation % 180 != 0
             val width = if (sideways) position.pageHeight else position.pageWidth
             val height = if (sideways) position.pageWidth else position.pageHeight
             val part = position.width / letters.length

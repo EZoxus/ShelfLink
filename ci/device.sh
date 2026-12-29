@@ -22,9 +22,13 @@ adb install -r device-tests.apk
 if [ "${ONLY_NEW:-}" != yes ]; then
   adb install -r old.apk
   run before LibraryTimingTest
+  run before BeforeUpgradeTest
 fi
+# Installed over the old version, as an update on a phone.
 adb install -r new.apk || failed=1
+[ "${ONLY_NEW:-}" = yes ] || run after AfterUpgradeTest
 run after LibraryTimingTest
+for test in BrowserTest ReaderTest AppTest; do run after "$test"; done
 
 adb pull "/sdcard/Android/data/$TESTS/files" results/pictures
 adb logcat -d -v time | grep -E 'ShelfLink|AndroidRuntime|FATAL|app\.shelflink|chromium' | tail -3000 > results/logcat.txt

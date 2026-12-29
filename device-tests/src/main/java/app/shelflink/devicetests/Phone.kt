@@ -87,6 +87,61 @@ class Phone {
         field.text = text
     }
 
+    fun typeInto(field: Int, text: String) {
+        see(By.clazz("android.widget.EditText"))
+        val target = device.findObjects(By.clazz("android.widget.EditText"))[field]
+        target.click()
+        target.text = text
+    }
+
+    /** Taps something on a web page. */
+    fun tapOnPage(text: String) {
+        repeat(80) {
+            (device.findObject(By.text(text)) ?: device.findObject(By.desc(text)))?.let { return it.click() }
+            Thread.sleep(250)
+        }
+        picture("failed-page-" + text.filter { it.isLetterOrDigit() })
+        throw AssertionError("Not on the page: $text. On screen: ${words()}")
+    }
+
+    /** Taps the middle of a book's page, which shows or hides the controls. */
+    fun tapPage() = device.click(device.displayWidth / 2, device.displayHeight / 2)
+
+    fun showControls() {
+        repeat(4) {
+            if (device.wait(Until.hasObject(By.text("Display")), 1500)) return
+            tapPage()
+        }
+        see("Display")
+    }
+
+    fun hideControls() {
+        repeat(4) {
+            if (device.wait(Until.gone(By.text("Display")), 1500)) return
+            tapPage()
+        }
+        waitUntilGone("Display")
+    }
+
+    fun swipePage() {
+        val y = device.displayHeight / 2
+        device.swipe(device.displayWidth * 9 / 10, y, device.displayWidth / 10, y, 12)
+        Thread.sleep(700)
+    }
+
+    fun scrollDown() {
+        val x = device.displayWidth / 2
+        device.swipe(x, device.displayHeight * 88 / 100, x, device.displayHeight * 60 / 100, 25)
+        Thread.sleep(400)
+    }
+
+    fun shell(command: String): String = device.executeShellCommand(command)
+
+    /** Words to compare later, also after the app has been updated. */
+    fun remember(name: String, value: String) = File(pictures, "remember-$name.txt").writeText(value)
+
+    fun recall(name: String): String = File(pictures, "remember-$name.txt").readText()
+
     fun has(pattern: String) = device.hasObject(By.text(Pattern.compile(pattern, Pattern.DOTALL)))
 
     fun words(): String = runCatching {
