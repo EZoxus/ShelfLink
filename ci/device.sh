@@ -27,12 +27,13 @@ case "$1" in
     adb install -r old.apk
     run before LibraryTimingTest
     # This only prepares the old app. Google's own updates sometimes close it in a new emulator.
-    was_failed=$failed
-    run before BeforeUpgradeTest || true
-    if [ "$failed" != "$was_failed" ]; then
-      failed=$was_failed
+    earlier=$failed
+    for attempt in 1 2 3; do
+      failed=0
       run before BeforeUpgradeTest
-    fi
+      [ $failed = 0 ] && break
+    done
+    [ $earlier = 0 ] || failed=1
     # Installed over the old version, as an update on a phone.
     adb install -r new.apk || failed=1
     run after AfterUpgradeTest

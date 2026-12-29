@@ -3,7 +3,10 @@ package app.shelflink.devicetests
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.os.SystemClock
 import android.util.Log
+import android.view.InputDevice
+import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -44,8 +47,13 @@ class Phone {
 
     /** Goes back without waiting for anything. UiDevice.pressBack can take a second longer than the app. */
     fun goBack() {
+        val now = SystemClock.uptimeMillis()
         for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
-            instrumentation.uiAutomation.injectInputEvent(KeyEvent(action, KeyEvent.KEYCODE_BACK), true)
+            val key = KeyEvent(
+                now, now, action, KeyEvent.KEYCODE_BACK, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
+                KeyEvent.FLAG_FROM_SYSTEM, InputDevice.SOURCE_KEYBOARD,
+            )
+            check(instrumentation.uiAutomation.injectInputEvent(key, true)) { "Android refused the back key" }
         }
     }
 
