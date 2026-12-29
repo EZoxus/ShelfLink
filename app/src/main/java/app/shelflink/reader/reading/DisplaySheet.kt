@@ -63,6 +63,7 @@ import app.shelflink.reader.data.PdfLayout
 import app.shelflink.reader.data.ReadingFont
 import app.shelflink.reader.data.ReadingSettings
 import app.shelflink.reader.ui.SectionTitle
+import app.shelflink.reader.ui.SheetBars
 import app.shelflink.reader.ui.SwitchRow
 import org.readium.r2.shared.publication.Layout
 
@@ -83,6 +84,7 @@ fun DisplaySheet(model: ReaderViewModel, ready: ReaderState.Ready, onClose: () -
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         scrimColor = Color.Transparent,
     ) {
+        SheetBars()
         Column(Modifier.fillMaxHeight(0.55f)) {
             PrimaryTabRow(tabs.indexOf(tab), containerColor = Color.Transparent) {
                 for (title in tabs) {

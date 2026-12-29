@@ -142,6 +142,20 @@ class Phone {
         throw AssertionError("Not on the page: $text. On screen: ${words()}")
     }
 
+    /** Taps a link on a real web page, wherever it is on the page. */
+    fun tapLink(text: String) {
+        val middle = device.displayHeight / 2
+        repeat(30) {
+            val link = device.findObject(By.textContains(text)) ?: device.findObject(By.descContains(text))
+            val y = link?.let { runCatching { it.visibleCenter.y }.getOrNull() }
+            if (link != null && y != null && y in device.displayHeight / 8..device.displayHeight * 7 / 8) return link.click()
+            device.swipe(540, middle + 500, 540, middle - 400, 20)
+            Thread.sleep(500)
+        }
+        picture("failed-link-" + text.filter { it.isLetterOrDigit() })
+        throw AssertionError("Not on the page: $text")
+    }
+
     /** Taps the middle of a book's page, which shows or hides the controls. */
     fun tapPage() = device.click(device.displayWidth / 2, device.displayHeight / 2)
 

@@ -133,13 +133,15 @@ class CatalogRepository(
             val linked = catalogLinks(response)
             val usual = USUAL_PATHS.mapNotNull { Urls.resolve(response.url, it) }
             val website = Library(siteTitle(response), response.url, LibraryKind.WEBSITE)
-            // A private catalog. Its address is kept, so that it can be opened after signing in.
             var private = if (result == PageResult.NeedsSignIn) response.url else null
             val success = withTimeoutOrNull(PROBE_TIME) {
                 firstSuccess((linked + usual).distinct()) { private = private ?: it }
             }
             if (success != null) return found(success, website.url)
-            return private
+            // A private catalog. Its address is kept, so that it can be opened after signing in. But a
+            // site that anyone can look at is more useful than a question for a password.
+            val isClosed = result == PageResult.NeedsSignIn || PASSWORD_FIELD.containsMatchIn(response.body.decodeToString())
+            return private?.takeIf { isClosed }
                 ?.let { FindResult.NeedsSignIn(Library(website.title, it, website = website.url)) }
                 ?: FindResult.Website(website)
         }
@@ -306,6 +308,7 @@ class CatalogRepository(
         const val MAX_DETAILS = 4
         val LINK_TAG = Regex("(?i)<link\\s[^>]*>")
         val HREF = Regex("(?i)href\\s*=\\s*[\"']([^\"']+)[\"']")
+        val PASSWORD_FIELD = Regex("(?i)<input\\s[^>]*type\\s*=\\s*[\"']?password")
         val TITLE = Regex("(?is)<title[^>]*>(.*?)</title>")
 
         val USUAL_PATHS = listOf(

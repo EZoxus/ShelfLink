@@ -1,0 +1,2 @@
+HSPLapp/shelflink/reader/**->**(**)**
+Lapp/shelflink/reader/**;

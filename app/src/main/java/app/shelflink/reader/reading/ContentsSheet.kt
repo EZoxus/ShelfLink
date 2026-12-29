@@ -69,6 +69,7 @@ import app.shelflink.reader.data.Bookmark
 import app.shelflink.reader.data.Note
 import app.shelflink.reader.data.NoteColor
 import app.shelflink.reader.data.notesAsMarkdown
+import app.shelflink.reader.ui.SheetBars
 import app.shelflink.reader.ui.SwitchRow
 import app.shelflink.reader.ui.shareText
 import kotlin.math.roundToInt
@@ -89,6 +90,7 @@ fun ContentsSheet(
     var tab by rememberSaveable { mutableIntStateOf(0) }
 
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        SheetBars()
         Column(Modifier.fillMaxHeight(0.85f)) {
             PrimaryTabRow(tab, containerColor = Color.Transparent) {
                 listOf(R.string.contents, R.string.bookmarks, R.string.notes).forEachIndexed { index, title ->
@@ -253,6 +255,7 @@ fun NoteSheet(note: Note, writes: Boolean, model: ReaderViewModel, actions: Page
     LaunchedEffect(note.id) { if (writes) focus.requestFocus() }
 
     ModalBottomSheet(onDismissRequest = finish, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        SheetBars()
         Column(
             Modifier.verticalScroll(rememberScrollState()).imePadding().padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

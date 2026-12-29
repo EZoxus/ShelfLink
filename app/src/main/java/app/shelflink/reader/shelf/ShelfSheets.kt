@@ -53,6 +53,7 @@ import app.shelflink.reader.ui.ActionRow
 import app.shelflink.reader.ui.BookCover
 import app.shelflink.reader.ui.ConfirmDialog
 import app.shelflink.reader.ui.SectionTitle
+import app.shelflink.reader.ui.SheetBars
 import app.shelflink.reader.ui.SwitchRow
 import app.shelflink.reader.ui.TextDialog
 import app.shelflink.reader.ui.TypingDialog
@@ -73,6 +74,7 @@ fun ShelfOptionsSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        SheetBars()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             SectionTitle(stringResource(R.string.layout))
             FlowRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -131,6 +133,7 @@ fun BookSheet(
     }
 
     ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        SheetBars()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Row(
                 Modifier.padding(20.dp, 0.dp, 20.dp, 12.dp),

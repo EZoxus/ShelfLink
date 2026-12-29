@@ -71,11 +71,11 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # Two emulators at the same time, because the parts don't need each other.
+    # Several emulators at the same time, because the parts don't need each other.
     strategy:
       fail-fast: false
       matrix:
-        part: [speed, screens]
+        part: [speed, screens, compare]
     env:
       OLD: 550c4f061c9e170945366955256bbeecb7596435
     steps:
@@ -89,11 +89,13 @@ jobs:
 
       - name: Look for the older version
         id: old
-        if: matrix.part == 'speed'
+        if: matrix.part != 'screens'
         uses: actions/cache@v6
         with:
-          path: old.apk
-          key: old-${{ env.OLD }}
+          path: |
+            old.apk
+            old-optimized.apk
+          key: old-both-${{ env.OLD }}
 
       - uses: actions/setup-java@v6
         with:
@@ -101,16 +103,35 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v6
-        if: matrix.part == 'speed' && steps.old.outputs.cache-hit != 'true'
+        if: matrix.part != 'screens' && steps.old.outputs.cache-hit != 'true'
         with:
           gradle-version: 9.7.0
 
       - name: Build the older version
-        if: matrix.part == 'speed' && steps.old.outputs.cache-hit != 'true'
+        if: matrix.part != 'screens' && steps.old.outputs.cache-hit != 'true'
         run: |
           git worktree add ../old "$OLD"
-          (cd ../old && gradle --quiet :app:assembleDebug)
+          cp app/proguard-rules.pro ../old/app/
+          cat >> ../old/app/build.gradle.kts <<'END'
+
+          android {
+              buildTypes {
+                  create("preview") {
+                      initWith(getByName("release"))
+                      signingConfig = signingConfigs.getByName("debug")
+                      applicationIdSuffix = ".test"
+                      versionNameSuffix = "-test"
+                      matchingFallbacks += "release"
+                      isMinifyEnabled = true
+                      isShrinkResources = true
+                      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+                  }
+              }
+          }
+          END
+          (cd ../old && gradle --quiet :app:assembleDebug :app:assemblePreview)
           cp ../old/app/build/outputs/apk/debug/*.apk old.apk
+          cp ../old/app/build/outputs/apk/preview/*.apk old-optimized.apk
 
       - name: Let the emulator use hardware acceleration
         run: |
@@ -157,7 +178,7 @@ jobs:
           mkdir results
           # A lone artifact is unpacked without a folder of its own.
           [ -f all/build.log ] && mkdir results/log-build && mv all/build.log results/log-build/
-          for part in log-build log-device-speed log-device-screens; do [ -d "all/$part" ] && mv "all/$part" results/; done
+          for part in log-build log-device-speed log-device-screens log-device-compare; do [ -d "all/$part" ] && mv "all/$part" results/; done
           echo "commit ${{ github.sha }}, run ${{ github.run_id }}, build ${{ needs.build.result }}, device ${{ needs.device.result }}" > results/STATUS.txt
           cd results
           git init -q -b ci-results

@@ -60,12 +60,19 @@ class CatalogRepositoryTest {
     fun `a site without a catalog is added as a website`() = runTest {
         val site = FakeHttp(
             "https://plain.org" to HttpResponse("https://plain.org/", 200, webPage),
-            "https://private.org" to HttpResponse("https://private.org/", 200, webPage),
+            "https://private.org" to HttpResponse("https://private.org/", 200, "<form><input name='p' type='password'></form>".toByteArray()),
             "https://private.org/opds" to HttpResponse("https://private.org/opds", 401, ByteArray(0)),
+            // Like Standard Ebooks: the site is for everyone, and only its catalog is for members.
+            "https://public.org" to HttpResponse("https://public.org/", 200, webPage),
+            "https://public.org/opds" to HttpResponse("https://public.org/opds", 401, ByteArray(0)),
         )
         assertEquals(
             FindResult.Website(Library("plain.org", "https://plain.org/", LibraryKind.WEBSITE)),
             find(site, "plain.org"),
+        )
+        assertEquals(
+            FindResult.Website(Library("public.org", "https://public.org/", LibraryKind.WEBSITE)),
+            find(site, "public.org"),
         )
         assertEquals(
             FindResult.NeedsSignIn(Library("private.org", "https://private.org/opds", website = "https://private.org/")),

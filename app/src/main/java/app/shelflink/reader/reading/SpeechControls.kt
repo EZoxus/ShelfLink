@@ -54,6 +54,7 @@ import app.shelflink.reader.speech.SpeechState
 import app.shelflink.reader.speech.SpeechStatus
 import app.shelflink.reader.ui.ChoiceRow
 import app.shelflink.reader.ui.SectionTitle
+import app.shelflink.reader.ui.SheetBars
 import java.util.Date
 import kotlin.math.roundToInt
 
@@ -97,6 +98,7 @@ fun SpeechSheet(model: ReaderViewModel, onClose: () -> Unit) {
     val speech = settings.speech
 
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        SheetBars()
         Column(Modifier.fillMaxHeight(0.75f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Rate(stringResource(R.string.speed), speech.speed, 0.5f..3f) { value ->
                 model.updateSettings { it.copy(speech = it.speech.copy(speed = value)) }

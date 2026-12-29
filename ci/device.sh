@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs one part of the device tests in an emulator: device.sh speed|screens. Everything worth looking at ends up in results/.
+# Runs one part of the device tests in an emulator: device.sh speed|screens|compare. Everything worth looking at ends up in results/.
 set -uo pipefail
 mkdir -p results
 APP=app.shelflink.reader.test
@@ -42,6 +42,25 @@ case "$1" in
   screens)
     adb install -r new.apk || failed=1
     for test in BrowserTest ReaderTest AppTest; do run after "$test"; done
+    python3 -c "import sys; sys.path.insert(0, 'ci/fixtures'); from books import alice_epub; open('phone-book.epub', 'wb').write(alice_epub('Phone Book'))"
+    adb push phone-book.epub /sdcard/Download/
+    adb shell content call --uri content://media --method scan_volume --arg external_primary
+    run after KeepingTest
+    ;;
+  compare)
+    # The old code, built in the same way as the new one, so that only the code differs. Taking turns
+    # keeps a slow moment of the computer from deciding the result.
+    for round in 1 2; do
+      for version in old-optimized new; do
+        adb uninstall "$APP"
+        adb install "$version.apk"
+        run "$version-$round" LibraryTimingTest
+      done
+    done
+    # Real websites can be down, so these never decide the result.
+    before=$failed
+    run real RealSitesTest
+    failed=$before
     ;;
 esac
 

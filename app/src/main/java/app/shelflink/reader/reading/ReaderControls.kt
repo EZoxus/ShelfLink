@@ -77,6 +77,7 @@ import app.shelflink.reader.R
 import app.shelflink.reader.data.BookFormat
 import app.shelflink.reader.data.PageTheme
 import app.shelflink.reader.ui.Message
+import app.shelflink.reader.ui.SheetBars
 import app.shelflink.reader.ui.TypingDialog
 import app.shelflink.reader.ui.readingTime
 import kotlinx.coroutines.delay
@@ -485,6 +486,7 @@ fun FloatingBar(content: @Composable () -> Unit) {
 @Composable
 private fun FootnoteSheet(footnote: Footnote, actions: PageActions, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose) {
+        SheetBars()
         Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.footnote), style = MaterialTheme.typography.titleLarge)
             Text(footnote.text, style = MaterialTheme.typography.bodyLarge)
