@@ -52,6 +52,7 @@ coil-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "
 compose-icons = { module = "androidx.compose.material:material-icons-extended", version.ref = "icons" }
 androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
 androidx-media = { module = "androidx.media:media", version.ref = "media" }
+pdfviewer = { module = "com.github.marain87:AndroidPdfViewer", version = "3.2.8" }
 pdfbox = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfbox" }
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }

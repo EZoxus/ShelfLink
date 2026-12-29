@@ -101,6 +101,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.okhttp)
     implementation(libs.pdfbox)
+    implementation(libs.pdfviewer)
     implementation(libs.coroutines.android)
     implementation(libs.serialization.json)
 
