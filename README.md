@@ -1,23 +1,27 @@
 # ShelfLink
 
-An open source ebook reader for Android. The goal: paste the address of any online library
-and start reading.
+An open source ebook reader for Android. Paste the address of any online library and start reading.
 
-**Status: early development.** Reading and library catalogs work. The in-app browser is next.
+## Libraries
 
-## What it does
+- Adds a library by its address. If it has an OPDS catalog, ShelfLink shows its books itself.
+- Opens every other site in the in-app browser. EPUB and PDF files you download there go to your shelf.
+- Opens locked books in the library's own web reader, if it has one.
+- Searches one library or all of them, and keeps pages you've seen for when you're offline.
+- Signs in to private catalogs. The password is kept encrypted on your phone.
 
-- Adds an online library by its address, if it has an OPDS catalog
-- Browses and searches libraries, and downloads books to your shelf
-- Opens EPUB and PDF files and keeps its own copy on your shelf
-- Remembers your place in every book
-- Table of contents and bookmarks
-- Text size and light, dark and sepia themes for EPUB books
+## Reading
 
-## Planned
+- EPUB and PDF, with contents, bookmarks, highlights, notes, search and read aloud
+- Seven page themes, eight fonts, and control over size, spacing, margins and alignment
+- Turning pages or scrolling, by tap, swipe or volume buttons
+- A way back after every jump, reading statistics and a daily goal
 
-- An in-app browser for libraries without a catalog
-- Reading locked loans in the library's own web reader
+## Your shelf
+
+- Grid, cover and list layouts, sorting, filters, favourites and collections
+- One backup file with your books, places, notes, collections and libraries
+- No account, no ads and no tracking
 
 ShelfLink doesn't remove copy protection (DRM) from books.
 

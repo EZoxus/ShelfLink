@@ -8,10 +8,10 @@ fun String.foldForSearch(): String {
     for (index in indices) {
         val letter = this[index]
         folded[index] = when {
+            letter.isWhitespace() -> ' '
             letter.code < 128 -> letter.lowercaseChar()
             letter == '’' || letter == '‘' -> '\''
             letter == '“' || letter == '”' -> '"'
-            letter.isWhitespace() -> ' '
             letter == 'ı' || letter == 'İ' -> 'i'
             letter.isLetter() -> Normalizer.normalize(letter.toString(), Normalizer.Form.NFD)[0].lowercaseChar()
             else -> letter

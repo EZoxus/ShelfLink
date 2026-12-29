@@ -15,7 +15,7 @@ class TextTest {
         assertEquals(listOf(0..3, 15..18), text.findAll("cafe"))
         assertEquals(listOf(15..20), text.findAll("cafe's"))
         assertEquals(listOf(22..29), text.findAll("door was"))
-        assertEquals(listOf(15..18), "İstanbul Işık sıcak".findAll("sica"))
+        assertEquals(listOf(14..17), "İstanbul Işık sıcak".findAll("sica"))
         assertEquals(emptyList<IntRange>(), text.findAll("  "))
         assertEquals(emptyList<IntRange>(), text.findAll("tea"))
     }

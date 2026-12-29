@@ -54,7 +54,8 @@ class PageText(val text: String, private val boxes: List<PageBox?>) {
     }
 
     fun wordAt(letter: Int): IntRange {
-        val words = BreakIterator.getWordInstance().apply { setText(text) }
+        val words = BreakIterator.getWordInstance()
+        words.setText(text)
         val end = words.following(letter).takeIf { it != BreakIterator.DONE } ?: text.length
         val start = words.previous().takeIf { it != BreakIterator.DONE } ?: 0
         return start until end

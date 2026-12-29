@@ -62,6 +62,9 @@ class PdfSpeechSource(
     }
 }
 
+/** Signs that belong to the words after them. Others, such as rows of stars, aren't read aloud. */
+private const val OPENING = "“”„‘’«»\"'([¿¡"
+
 fun splitSentences(text: String, language: String?): List<IntRange> {
     val breaks = BreakIterator.getSentenceInstance(language?.let(Locale::forLanguageTag) ?: Locale.getDefault())
     breaks.setText(text)
@@ -71,7 +74,7 @@ fun splitSentences(text: String, language: String?): List<IntRange> {
     while (end != BreakIterator.DONE) {
         val part = text.substring(start, end)
         if (part.any(Char::isLetterOrDigit)) {
-            val from = start + part.indexOfFirst { !it.isWhitespace() }
+            val from = start + part.indexOfFirst { it.isLetterOrDigit() || it in OPENING }
             sentences += from until start + part.trimEnd().length
         }
         start = end
