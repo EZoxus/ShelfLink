@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.util.Log
+import android.view.KeyEvent
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -38,6 +39,13 @@ class Phone {
         if (!device.wait(Until.hasObject(By.pkg(APP)), 30_000)) {
             picture("failed-open")
             throw AssertionError("The app didn't open")
+        }
+    }
+
+    /** Goes back without waiting for anything. UiDevice.pressBack can take a second longer than the app. */
+    fun goBack() {
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            instrumentation.uiAutomation.injectInputEvent(KeyEvent(action, KeyEvent.KEYCODE_BACK), true)
         }
     }
 

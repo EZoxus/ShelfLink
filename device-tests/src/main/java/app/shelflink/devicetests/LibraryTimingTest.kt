@@ -45,7 +45,7 @@ class LibraryTimingTest {
         time("covers after scrolling back") { waitForCovers() }
         frames()
 
-        time("back") { phone.device.pressBack(); phone.see("Subject 1") }
+        time("back") { phone.goBack(); phone.see("Subject 1") }
         time("open book list again") { phone.tap("Popular books"); phone.seeContaining("Author 1") }
         time("covers again") { waitForCovers() }
         phone.device.pressBack()

@@ -48,6 +48,8 @@ class AppTest {
         phone.tap("Create")
         Thread.sleep(700)
         phone.picture("collections-dialog")
+        Thread.sleep(3000)
+        phone.picture("book-sheet-after-typing")
         if (phone.sees("Done")) phone.tap("Done")
         phone.device.pressBack()
         Thread.sleep(600)

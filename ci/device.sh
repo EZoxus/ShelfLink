@@ -26,7 +26,13 @@ case "$1" in
   speed)
     adb install -r old.apk
     run before LibraryTimingTest
-    run before BeforeUpgradeTest
+    # This only prepares the old app. Google's own updates sometimes close it in a new emulator.
+    was_failed=$failed
+    run before BeforeUpgradeTest || true
+    if [ "$failed" != "$was_failed" ]; then
+      failed=$was_failed
+      run before BeforeUpgradeTest
+    fi
     # Installed over the old version, as an update on a phone.
     adb install -r new.apk || failed=1
     run after AfterUpgradeTest

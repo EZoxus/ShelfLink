@@ -171,6 +171,8 @@ class ReaderTest {
         phone.note("NOTE read aloud $name plays: $works, on screen: ${phone.words()}")
         if (!works) return
         phone.tapIcon("Voice and sleep timer")
+        phone.see("Sleep timer")
+        Thread.sleep(1000)
         phone.picture("read-aloud-settings")
         close()
         phone.device.pressHome()

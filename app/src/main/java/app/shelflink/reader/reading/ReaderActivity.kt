@@ -42,6 +42,7 @@ import app.shelflink.reader.speech.SpeechStatus
 import app.shelflink.reader.ui.ShelfLinkTheme
 import app.shelflink.reader.ui.shareText
 import app.shelflink.reader.web.WebActivity
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
@@ -113,6 +114,7 @@ class ReaderActivity : AppCompatActivity() {
     private var phoneIsDark by mutableStateOf(false)
     private var navigator: OverflowableNavigator? = null
     private var pdfLayer: PdfLayer? = null
+    private var layoutVersion = 0
 
     private val theme: PageTheme get() = model.settings.value.themeFor(phoneIsDark)
 
@@ -202,12 +204,12 @@ class ReaderActivity : AppCompatActivity() {
                     paginationListener = object : EpubNavigatorFragment.PaginationListener {
                         override fun onPageChanged(pageIndex: Int, totalPages: Int, locator: Locator) {
                             model.chapterPage.value = ChapterPage(pageIndex, totalPages.coerceAtLeast(1))
-                            keepHeadingsTogether()
+                            tidyPage()
                         }
 
                         override fun onPageLoaded() {
                             page = page.copy(loaded = true)
-                            keepHeadingsTogether()
+                            tidyPage()
                         }
                     },
                     configuration = epubConfiguration(),
@@ -249,10 +251,18 @@ class ReaderActivity : AppCompatActivity() {
         (navigator as? DecorableNavigator)?.addDecorationListener("notes", noteListener)
     }
 
-    /** Text that is spread to both sides would leave wide gaps in a large heading. */
-    private fun keepHeadingsTogether() {
+    /**
+     * Keeps large headings together, because text that is spread to both sides would leave wide gaps
+     * in them. Then puts the highlights back on their words, which may have moved.
+     */
+    private fun tidyPage(settingsChanged: Boolean = false) {
         val epub = navigator as? EpubNavigatorFragment ?: return
-        lifecycleScope.launch { epub.evaluateJavascript(HEADING_STYLE) }
+        if (settingsChanged) layoutVersion++
+        lifecycleScope.launch {
+            // Give new settings the time to move the text.
+            if (settingsChanged) delay(400)
+            epub.evaluateJavascript(TIDY_PAGE.replace("VERSION", layoutVersion.toString()))
+        }
     }
 
     private fun addPages(factory: androidx.fragment.app.FragmentFactory, pageClass: Class<out Fragment>) {
@@ -394,6 +404,7 @@ class ReaderActivity : AppCompatActivity() {
         }
         fitPages(ViewCompat.getRootWindowInsets(pages))
         (navigator as? EpubNavigatorFragment)?.submitPreferences(settings.toEpubPreferences(theme))
+        tidyPage(settingsChanged = true)
         pdfLayer?.let { layer ->
             @Suppress("UNCHECKED_CAST")
             val pdf = navigator as PdfNavigatorFragment<PdfiumSettings, PdfiumPreferences>
@@ -554,12 +565,16 @@ class ReaderActivity : AppCompatActivity() {
 
     companion object {
         /** Weaker than any rule of the book, so a centred heading stays centred. */
-        private const val HEADING_STYLE = """
+        private const val TIDY_PAGE = """
             if (!document.getElementById('shelflink-headings')) {
                 const style = document.createElement('style');
                 style.id = 'shelflink-headings';
                 style.textContent = ':where(:root[style*="--USER__textAlign: justify"] :is(h1, h2, h3, h4, h5, h6)) { text-align: start; }';
                 document.head.appendChild(style);
+            }
+            if (window.shelflinkLayout !== VERSION) {
+                window.shelflinkLayout = VERSION;
+                ['notes', 'search', 'speech'].forEach((name) => window.readium?.getDecorations(name)?.requestLayout());
             }
         """
 
