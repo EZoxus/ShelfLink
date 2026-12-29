@@ -62,7 +62,7 @@ fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier 
             // Small enough for the longest word, because words shouldn't be split. As part of a
             // picture, the letters don't follow the phone's text size.
             val longest = title.split(' ', '-').maxOf { it.length }.coerceAtLeast(1)
-            val letters = minOf(if (large) 15.dp else 7.dp, maxWidth * 0.76f / (longest * 0.6f))
+            val letters = minOf(if (large) 15.dp else 7.dp, maxWidth * 0.76f / (longest * 0.7f))
             val size = with(LocalDensity.current) { letters.toSp() }
             Column(
                 Modifier.fillMaxSize().padding(maxWidth * 0.12f),
@@ -82,7 +82,10 @@ fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier 
                     Text(
                         author,
                         color = Color(0xCCF6EFDF),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = with(LocalDensity.current) { 11.dp.toSp() },
+                            lineHeight = with(LocalDensity.current) { 14.dp.toSp() },
+                        ),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )

@@ -51,9 +51,10 @@ class AppTest {
         if (phone.sees("Done")) phone.tap("Done")
         phone.device.pressBack()
         Thread.sleep(600)
-        if (!phone.sees("Holiday")) phone.openApp()
         phone.tap("Favourites")
         phone.see(By.textContains("manual"))
+        val row = phone.see("Favourites").visibleCenter.y
+        phone.device.swipe(900, row, 200, row, 15)
         phone.tap("Holiday")
         phone.see(By.textContains("manual"))
         phone.picture("shelf-collection")
@@ -131,9 +132,10 @@ class AppTest {
         phone.tap("Libraries")
         phone.type("river")
         phone.device.pressEnter()
-        phone.seeContaining("The River")
-        Thread.sleep(2000)
+        Thread.sleep(6000)
         phone.picture("libraries-search-all")
+        phone.scrollTo("The River")
+        phone.picture("libraries-search-more")
     }
 
     @Test

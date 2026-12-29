@@ -35,7 +35,10 @@ class Phone {
         val context = instrumentation.targetContext
         val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(APP)) { "$APP isn't installed" }
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
-        check(device.wait(Until.hasObject(By.pkg(APP)), 30_000)) { "The app didn't open" }
+        if (!device.wait(Until.hasObject(By.pkg(APP)), 30_000)) {
+            picture("failed-open")
+            throw AssertionError("The app didn't open")
+        }
     }
 
     fun closeApp() {
@@ -111,7 +114,9 @@ class Phone {
 
     /** Taps something on a web page. */
     fun tapOnPage(text: String) {
-        repeat(80) {
+        repeat(100) { attempt ->
+            // The emulator's web view sometimes forgets to tell what's on the page.
+            if (attempt == 50) device.findObject(By.desc("Reload"))?.click()
             (device.findObject(By.text(text)) ?: device.findObject(By.desc(text)))?.let { return it.click() }
             Thread.sleep(250)
         }
@@ -148,6 +153,16 @@ class Phone {
         val x = device.displayWidth / 2
         device.swipe(x, device.displayHeight * 88 / 100, x, device.displayHeight * 60 / 100, 25)
         Thread.sleep(400)
+    }
+
+    /** Finds something further down in a list. */
+    fun scrollTo(text: String) {
+        see(By.pkg(APP))
+        repeat(12) {
+            if (device.hasObject(By.textContains(text))) return
+            scrollDown()
+        }
+        seeContaining(text)
     }
 
     fun shell(command: String): String = device.executeShellCommand(command)

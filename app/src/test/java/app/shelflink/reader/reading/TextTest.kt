@@ -20,6 +20,16 @@ class TextTest {
         assertEquals(emptyList<IntRange>(), text.findAll("tea"))
     }
 
+    @Test
+    fun `shows whole words around a search result`() {
+        assertEquals("…brown fox", "the quick brown fox".lastWords(12))
+        assertEquals("…brown fox", "the quick brown fox".lastWords(9))
+        assertEquals("brown fox", " brown fox".lastWords(12))
+        assertEquals("the quick…", "the quick brown fox".firstWords(12))
+        assertEquals("the quick…", "the quick brown fox".firstWords(9))
+        assertEquals("the quick", "the quick ".firstWords(12))
+    }
+
     // Two lines of five letters. Each letter is a tenth of the page wide.
     private val page = PageText(
         "ab cd\nefghi",

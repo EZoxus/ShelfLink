@@ -81,7 +81,9 @@ class PdfText(private val context: Context, private val file: File, private val 
         lastPage?.takeIf { it.first == page }?.let { return it.second }
         withContext(Dispatchers.IO) {
             val result = try {
-                PageReader().read(open(), page)
+                // Opened first, because the reader can't be made before the PDF library is ready.
+                val document = open()
+                PageReader().read(document, page)
             } catch (e: IOException) {
                 EMPTY
             } catch (e: RuntimeException) {

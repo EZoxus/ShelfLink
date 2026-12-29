@@ -10,6 +10,9 @@ pip install --quiet pillow
 python3 ci/fixtures/server.py 8099 > results/server.log 2>&1 &
 adb wait-for-device
 adb shell settings put global window_animation_scale 1
+# Android's own messages would cover the app: "Viewing full screen", and "isn't responding" on a busy computer.
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
 adb logcat -G 8M
 adb logcat -c
 

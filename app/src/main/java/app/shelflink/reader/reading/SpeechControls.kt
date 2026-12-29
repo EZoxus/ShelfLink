@@ -109,7 +109,7 @@ fun SpeechSheet(model: ReaderViewModel, onClose: () -> Unit) {
             val until = state?.sleepAt
             val context = LocalContext.current
             Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilterChip(until == null, onClick = { model.player().sleepAfter(null) }, label = { Text(stringResource(R.string.off)) })

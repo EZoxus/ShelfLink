@@ -129,7 +129,7 @@ fun Message(
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        modifier.padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 6.dp),
+        modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 6.dp),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
     )

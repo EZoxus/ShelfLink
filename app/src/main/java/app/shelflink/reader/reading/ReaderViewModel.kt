@@ -326,9 +326,9 @@ class ReaderViewModel(
             val hits = content.findAll(words).map { range ->
                 Hit(
                     locator = place,
-                    before = content.substring(maxOf(0, range.first - 40), range.first).replace('\n', ' '),
+                    before = content.substring(0, range.first).lastWords(40),
                     match = content.substring(range),
-                    after = content.substring(range.last + 1, minOf(content.length, range.last + 60)).replace('\n', ' '),
+                    after = content.substring(range.last + 1).firstWords(80),
                     page = page,
                     range = range,
                 )
@@ -344,7 +344,7 @@ class ReaderViewModel(
             while (_search.value.hits.size < MAX_HITS) {
                 val part = results.next().getOrElse { null } ?: break
                 val hits = part.locators.map {
-                    Hit(it, it.text.before.orEmpty().takeLast(40), it.text.highlight.orEmpty(), it.text.after.orEmpty().take(60))
+                    Hit(it, it.text.before.orEmpty().lastWords(40), it.text.highlight.orEmpty(), it.text.after.orEmpty().firstWords(80))
                 }
                 val last = hits.lastOrNull()?.locator?.locations?.totalProgression
                 _search.update { it.copy(hits = it.hits + hits, progress = last?.toFloat() ?: it.progress) }

@@ -20,6 +20,24 @@ fun String.foldForSearch(): String {
     return String(folded)
 }
 
+/** The end of this text, without half a word at the start. */
+fun String.lastWords(limit: Int): String {
+    if (length <= limit) return trimStart()
+    val end = takeLast(limit)
+    if (this[length - limit - 1].isWhitespace()) return "…" + end.trimStart()
+    val space = end.indexOfFirst { it.isWhitespace() }
+    return if (space < 0) end else "…" + end.substring(space).trimStart()
+}
+
+/** The start of this text, without half a word at the end. */
+fun String.firstWords(limit: Int): String {
+    if (length <= limit) return trimEnd()
+    val start = take(limit)
+    if (this[limit].isWhitespace()) return start.trimEnd() + "…"
+    val space = start.indexOfLast { it.isWhitespace() }
+    return if (space < 0) start else start.substring(0, space).trimEnd() + "…"
+}
+
 /** Finds every place of [words] in this text. */
 fun String.findAll(words: String): List<IntRange> {
     val wanted = words.trim().foldForSearch()

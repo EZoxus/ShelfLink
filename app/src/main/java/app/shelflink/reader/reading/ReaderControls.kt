@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +36,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TextFormat
 import androidx.compose.material3.Button
@@ -79,9 +79,11 @@ import app.shelflink.reader.data.PageTheme
 import app.shelflink.reader.ui.Message
 import app.shelflink.reader.ui.readingTime
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Date
 import kotlin.math.roundToInt
+import kotlinx.coroutines.withTimeoutOrNull
 
 private enum class Panel { CONTENTS, DISPLAY, SEARCH, SPEECH, GO_TO_PAGE }
 
@@ -139,6 +141,7 @@ private fun ReadyControls(
     val isReading = speech?.book?.id == ready.book.id
 
     Box(Modifier.fillMaxSize()) {
+        if (!page.loaded) LoadingBook()
         if (settings.showStatus) {
             val paper = if (ready.book.format == BookFormat.PDF && !settings.pdf.useTheme) PageTheme.LIGHT else theme
             StatusLine(model, ready, Color(paper.text), Modifier.align(Alignment.BottomCenter))
@@ -154,8 +157,11 @@ private fun ReadyControls(
         }
 
         Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally) {
-            ReturnButton(model, ready, chapters, actions, Modifier.padding(12.dp))
             val selection = page.selection
+            val hasBar = page.controls || selection != null || search.shown != null || isReading
+            // On its own, it stays above the status line.
+            val space = if (hasBar) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility).padding(bottom = 16.dp)
+            ReturnButton(model, ready, chapters, actions, space.padding(12.dp))
             when {
                 selection != null -> SelectionBar(
                     selection = selection,
@@ -325,7 +331,10 @@ private fun BottomBar(
                     onValueChangeFinished = {
                         val target = dragged
                         scope.launch {
+                            val before = model.location.value
                             target?.let { model.locate(it.toDouble()) }?.let(actions::open)
+                            // Stay here until the page has arrived, or the handle would jump back for a moment.
+                            withTimeoutOrNull(1500) { model.location.first { it != before } }
                             dragged = null
                         }
                     },
@@ -337,7 +346,7 @@ private fun BottomBar(
             }
             Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 BarButton(Icons.AutoMirrored.Filled.FormatListBulleted, stringResource(R.string.contents)) { onOpen(Panel.CONTENTS) }
-                if (isPdf) BarButton(Icons.Filled.KeyboardArrowDown, stringResource(R.string.go_to_page)) { onOpen(Panel.GO_TO_PAGE) }
+                if (isPdf) BarButton(Icons.Filled.Numbers, stringResource(R.string.go_to_page)) { onOpen(Panel.GO_TO_PAGE) }
                 BarButton(Icons.Filled.Headphones, stringResource(R.string.read_aloud)) {
                     if (isReading) onOpen(Panel.SPEECH) else actions.readAloud()
                 }
@@ -463,7 +472,7 @@ private fun HitBar(search: SearchState, actions: PageActions, onList: () -> Unit
 fun FloatingBar(content: @Composable () -> Unit) {
     Surface(
         Modifier
-            .windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility)
+            .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
             .padding(start = 12.dp, end = 12.dp, bottom = 24.dp),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,

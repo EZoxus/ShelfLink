@@ -98,6 +98,8 @@ data class PageState(
     /** True if the note's text should be typed right away. */
     val writes: Boolean = false,
     val footnote: Footnote? = null,
+    /** False until there's something on the page. */
+    val loaded: Boolean = false,
 )
 
 data class Footnote(val text: String, val link: Link)
@@ -200,6 +202,12 @@ class ReaderActivity : AppCompatActivity() {
                     paginationListener = object : EpubNavigatorFragment.PaginationListener {
                         override fun onPageChanged(pageIndex: Int, totalPages: Int, locator: Locator) {
                             model.chapterPage.value = ChapterPage(pageIndex, totalPages.coerceAtLeast(1))
+                            keepHeadingsTogether()
+                        }
+
+                        override fun onPageLoaded() {
+                            page = page.copy(loaded = true)
+                            keepHeadingsTogether()
                         }
                     },
                     configuration = epubConfiguration(),
@@ -220,6 +228,7 @@ class ReaderActivity : AppCompatActivity() {
                     PdfNavigatorFragment::class.java,
                 )
                 pdfLayer = layer
+                page = page.copy(loaded = true)
                 val selectionView = PdfSelectionView(this, layer)
                 root.addView(selectionView, 1)
                 // The layer works with places on the page view, which starts below the status bar.
@@ -238,6 +247,12 @@ class ReaderActivity : AppCompatActivity() {
         }
         checkNotNull(navigator).addInputListener(tapListener)
         (navigator as? DecorableNavigator)?.addDecorationListener("notes", noteListener)
+    }
+
+    /** Text that is spread to both sides would leave wide gaps in a large heading. */
+    private fun keepHeadingsTogether() {
+        val epub = navigator as? EpubNavigatorFragment ?: return
+        lifecycleScope.launch { epub.evaluateJavascript(HEADING_STYLE) }
     }
 
     private fun addPages(factory: androidx.fragment.app.FragmentFactory, pageClass: Class<out Fragment>) {
@@ -538,6 +553,16 @@ class ReaderActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** Weaker than any rule of the book, so a centred heading stays centred. */
+        private const val HEADING_STYLE = """
+            if (!document.getElementById('shelflink-headings')) {
+                const style = document.createElement('style');
+                style.id = 'shelflink-headings';
+                style.textContent = ':where(:root[style*="--USER__textAlign: justify"] :is(h1, h2, h3, h4, h5, h6)) { text-align: start; }';
+                document.head.appendChild(style);
+            }
+        """
+
         const val EXTRA_BOOK_ID = "bookId"
         private const val PAGES_TAG = "pages"
         private const val SEARCH = 0xFFF2994A.toInt()

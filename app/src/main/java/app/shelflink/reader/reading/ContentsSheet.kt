@@ -92,7 +92,7 @@ fun ContentsSheet(
         Column(Modifier.fillMaxHeight(0.85f)) {
             PrimaryTabRow(tab, containerColor = Color.Transparent) {
                 listOf(R.string.contents, R.string.bookmarks, R.string.notes).forEachIndexed { index, title ->
-                    Tab(tab == index, onClick = { tab = index }, text = { Text(stringResource(title), maxLines = 1) })
+                    Tab(tab == index, onClick = { tab = index }, text = { Text(stringResource(title), maxLines = 1) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             when (tab) {

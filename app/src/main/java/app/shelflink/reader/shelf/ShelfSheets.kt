@@ -74,13 +74,13 @@ fun ShelfOptionsSheet(
     ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             SectionTitle(stringResource(R.string.layout))
-            FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (layout in ShelfLayout.entries) {
                     FilterChip(settings.layout == layout, { onChange { it.copy(layout = layout) } }, { Text(stringResource(layout.label)) })
                 }
             }
             SectionTitle(stringResource(R.string.sort_by))
-            FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (sort in ShelfSort.entries) {
                     FilterChip(settings.sort == sort, { onChange { it.copy(sort = sort) } }, { Text(stringResource(sort.label)) })
                 }

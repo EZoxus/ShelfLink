@@ -126,9 +126,9 @@ private fun Hits(search: SearchState, ready: ReaderState.Ready, chapters: List<C
                 val bold = SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(
                     buildAnnotatedString {
-                        append(hit.before.trimStart().replace('\n', ' '))
+                        append(hit.before.replace('\n', ' '))
                         withStyle(bold) { append(hit.match) }
-                        append(hit.after.trimEnd().replace('\n', ' '))
+                        append(hit.after.replace('\n', ' '))
                     },
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,

@@ -78,7 +78,7 @@ fun SettingsScreen(
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             if (working) LinearProgressIndicator(Modifier.fillMaxWidth())
             SectionTitle(stringResource(R.string.app_theme))
-            FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (mode in AppMode.entries) {
                     FilterChip(
                         selected = settings.mode == mode,
@@ -89,7 +89,7 @@ fun SettingsScreen(
             }
             SectionTitle(stringResource(R.string.accent_colour))
             FlowRow(
-                Modifier.padding(horizontal = 16.dp),
+                Modifier.padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {

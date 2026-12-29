@@ -35,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -84,9 +85,18 @@ fun DisplaySheet(model: ReaderViewModel, ready: ReaderState.Ready, onClose: () -
     ) {
         Column(Modifier.fillMaxHeight(0.55f)) {
             PrimaryTabRow(tabs.indexOf(tab), containerColor = Color.Transparent) {
-                for (title in tabs) Tab(tab == title, onClick = { tab = title }, text = { Text(stringResource(title)) })
+                for (title in tabs) {
+                    Tab(
+                        tab == title,
+                        onClick = { tab = title },
+                        text = { Text(stringResource(title)) },
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            // Every tab starts at its top.
+            val scroll = key(tab) { rememberScrollState() }
+            Column(Modifier.verticalScroll(scroll).padding(bottom = 24.dp)) {
                 when (tab) {
                     R.string.theme -> ThemeTab(settings, isPdf, hasText, model::updateSettings)
                     R.string.text_settings -> TextTab(settings, model::updateSettings)
@@ -174,7 +184,7 @@ private fun TextTab(settings: ReadingSettings, update: Update) {
     )
     SectionTitle(stringResource(R.string.font))
     Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (font in ReadingFont.entries) {
@@ -308,7 +318,7 @@ private fun Stepper(
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f))
         IconButton(onClick = onLess, enabled = canLess) { Icon(Icons.Filled.Remove, lessName) }
-        Text(value, Modifier.weight(0.55f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+        Text(value, Modifier.weight(0.7f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
         IconButton(onClick = onMore, enabled = canMore) { Icon(Icons.Filled.Add, moreName) }
     }
 }
