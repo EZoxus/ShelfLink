@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import app.shelflink.reader.R
 
 @Composable
@@ -209,6 +210,12 @@ fun ConfirmDialog(title: String, body: String, action: String, onConfirm: () -> 
     )
 }
 
+/**
+ * For dialogs with a text field. They move up when the keyboard opens, so a tap on a button can land
+ * outside. That shouldn't throw away what was typed.
+ */
+val TypingDialog = DialogProperties(dismissOnClickOutside = false)
+
 /** Asks for one piece of text, such as a new name. */
 @Composable
 fun TextDialog(
@@ -223,6 +230,7 @@ fun TextDialog(
 ) {
     var text by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
+        properties = TypingDialog,
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

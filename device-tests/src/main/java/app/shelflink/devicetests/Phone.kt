@@ -119,6 +119,8 @@ class Phone {
                 target.click()
                 Thread.sleep(300)
                 device.findObjects(By.clazz("android.widget.EditText"))[field].text = text
+                // Until the keyboard is up, the buttons next to the field can still move.
+                Thread.sleep(1500)
                 return
             } catch (e: StaleObjectException) {
                 // The keyboard moved the screen.

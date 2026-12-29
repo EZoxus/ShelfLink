@@ -55,6 +55,7 @@ import app.shelflink.reader.ui.ConfirmDialog
 import app.shelflink.reader.ui.SectionTitle
 import app.shelflink.reader.ui.SwitchRow
 import app.shelflink.reader.ui.TextDialog
+import app.shelflink.reader.ui.TypingDialog
 import app.shelflink.reader.ui.readingTime
 import kotlin.math.roundToInt
 
@@ -236,6 +237,7 @@ private fun EditDialog(book: Book, model: ShelfViewModel, onDismiss: () -> Unit)
     var title by remember { mutableStateOf(book.title) }
     var author by remember { mutableStateOf(book.author.orEmpty()) }
     AlertDialog(
+        properties = TypingDialog,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.edit_details)) },
         text = {

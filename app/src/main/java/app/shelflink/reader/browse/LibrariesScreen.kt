@@ -61,6 +61,7 @@ import app.shelflink.reader.catalog.LibraryKind
 import app.shelflink.reader.catalog.LibraryStore
 import app.shelflink.reader.catalog.Urls
 import app.shelflink.reader.ui.TextDialog
+import app.shelflink.reader.ui.TypingDialog
 import kotlinx.coroutines.launch
 
 @Composable
@@ -290,6 +291,7 @@ private fun AddLibraryDialog(state: AddLibraryState, onAdd: (String) -> Unit, on
     val canAdd = address.isNotBlank() && !state.searching
 
     AlertDialog(
+        properties = TypingDialog,
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.add_library)) },
         text = {

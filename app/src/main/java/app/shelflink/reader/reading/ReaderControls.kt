@@ -77,6 +77,7 @@ import app.shelflink.reader.R
 import app.shelflink.reader.data.BookFormat
 import app.shelflink.reader.data.PageTheme
 import app.shelflink.reader.ui.Message
+import app.shelflink.reader.ui.TypingDialog
 import app.shelflink.reader.ui.readingTime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -506,6 +507,7 @@ private fun GoToPageDialog(ready: ReaderState.Ready, actions: PageActions, onClo
         }
     }
     androidx.compose.material3.AlertDialog(
+        properties = TypingDialog,
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.go_to_page)) },
         text = {

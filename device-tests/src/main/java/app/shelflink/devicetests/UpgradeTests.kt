@@ -27,9 +27,11 @@ class BeforeUpgradeTest {
         phone.tap("Read now")
         phone.see("Bookmarks")
         Thread.sleep(2000)
-        phone.tapPage()
-        repeat(6) { phone.swipePage() }
-        phone.tapPage()
+        phone.tap("Contents")
+        phone.tap(By.textStartsWith("IV. "))
+        Thread.sleep(2500)
+        repeat(3) { phone.swipePage() }
+        if (!phone.sees("Bookmarks")) phone.tapPage()
         phone.tap("Bookmarks")
         phone.tap("Add bookmark")
         phone.see("Delete")
@@ -43,7 +45,9 @@ class BeforeUpgradeTest {
         phone.closeApp()
         phone.openApp()
         phone.see(By.textContains("Alice"))
-        phone.remember("progress", phone.see(By.textContains("% read")).text)
+        val progress = phone.see(By.textContains("% read")).text
+        check(progress.substringBefore('%').toInt() > 10) { "Not far enough into the book: $progress" }
+        phone.remember("progress", progress)
         phone.picture("upgrade-2-old-shelf")
         phone.closeApp()
     }

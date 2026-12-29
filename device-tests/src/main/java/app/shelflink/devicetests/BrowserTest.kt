@@ -38,6 +38,9 @@ class BrowserTest {
         phone.tap("Add library")
         phone.type("${Phone.SITE}/site")
         phone.picture("add-library")
+        // A tap that misses the dialog keeps the address.
+        phone.device.click(540, 150)
+        Thread.sleep(500)
         phone.tap("Add")
         phone.see(By.desc("Close website"), 30)
         Thread.sleep(2000)
