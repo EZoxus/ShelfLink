@@ -52,6 +52,20 @@ class OkHttpTest {
     }
 
     @Test
+    fun `connecting ahead of time lets the next request use the same connection`() = runTest {
+        shop.enqueue(MockResponse())
+        shop.enqueue(MockResponse(body = "page"))
+        val http = OkHttp(createHttpClient())
+        http.connect(shop.url("/").toString())
+        // Connected already, so this sends nothing.
+        http.connect(shop.url("/").toString())
+        assertEquals("page", http.get(shop.url("/").toString()).body.decodeToString())
+        assertEquals("HEAD", shop.takeRequest().method)
+        assertEquals("GET", shop.takeRequest().method)
+        assertEquals(2, shop.requestCount)
+    }
+
+    @Test
     fun `cookies and passwords don't follow a redirect to another server`() = runTest {
         val file = storage.url("/file")
         shop.enqueue(MockResponse.Builder().code(302).setHeader("Location", file.toString()).build())

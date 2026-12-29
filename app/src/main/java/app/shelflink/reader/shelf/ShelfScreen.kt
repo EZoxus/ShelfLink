@@ -145,7 +145,8 @@ fun ShelfScreen(
             if (!state.isEmpty) {
                 ExtendedFloatingActionButton(
                     onClick = onAdd,
-                    icon = { Icon(Icons.Filled.Add, null) },
+                    // Screen readers only get the icon's name, because the text can be hidden.
+                    icon = { Icon(Icons.Filled.Add, stringResource(R.string.add_books)) },
                     text = { Text(stringResource(R.string.add_books)) },
                 )
             }

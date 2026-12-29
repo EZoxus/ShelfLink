@@ -1,13 +1,6 @@
 package app.shelflink.reader.browse
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,16 +101,9 @@ fun BrowseScreen(
             }
         },
     ) { padding ->
-        AnimatedContent(
-            targetState = stop,
-            modifier = Modifier.fillMaxSize().padding(padding),
-            transitionSpec = {
-                val side = if (targetState.id > initialState.id) 1 else -1
-                (slideInHorizontally(tween(180)) { it * side / 12 } + fadeIn(tween(140))) togetherWith
-                    (slideOutHorizontally(tween(180)) { -it * side / 12 } + fadeOut(tween(90)))
-            },
-            contentKey = { it.id },
-        ) { shown ->
+        // Switches at once. Moving two lists past each other would only delay the one that was asked for.
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            val shown = stop
             screens.SaveableStateProvider(shown.id) {
                 when (val content = shown.content) {
                     is Content.Loading ->

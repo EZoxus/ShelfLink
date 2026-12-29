@@ -20,7 +20,7 @@ class LibraryTimingTest {
         phone.tap("Libraries")
         phone.tap("Add library")
         phone.type("${Phone.SERVER}/opds")
-        phone.tap("Add")
+        phone.confirm("Add")
         // Newer versions open a library as soon as it has been added.
         phone.see(By.text("Test Library"))
         Thread.sleep(1500)
@@ -32,7 +32,7 @@ class LibraryTimingTest {
         time("open library") { phone.tap("Test Library"); phone.see("Popular books") }
         phone.tap("Popular books")
         val start = System.nanoTime()
-        time("open book list", start) { phone.seeContaining("Author 1") }
+        time("open book list", start) { waitForRows(books = true) }
         time("covers on screen", start) { waitForCovers() }
         phone.picture("$label-list")
         // Let everything that is still loading finish, so it doesn't disturb the next steps.
@@ -45,8 +45,9 @@ class LibraryTimingTest {
         time("covers after scrolling back") { waitForCovers() }
         frames()
 
-        time("back") { phone.goBack(); phone.see("Subject 1") }
-        time("open book list again") { phone.tap("Popular books"); phone.seeContaining("Author 1") }
+        time("back") { phone.goBack(); waitForRows(books = false) }
+        phone.see("Subject 1")
+        time("open book list again") { phone.tap("Popular books"); waitForRows(books = true) }
         time("covers again") { waitForCovers() }
         phone.device.pressBack()
         phone.see("Subject 1")
@@ -77,6 +78,11 @@ class LibraryTimingTest {
         while (phone.coversVisible() < COVERS) {
             check(System.currentTimeMillis() < end) { "Only ${phone.coversVisible()} covers appeared" }
         }
+    }
+
+    private fun waitForRows(books: Boolean) {
+        val end = System.currentTimeMillis() + 60_000
+        while (!phone.rowsVisible(books)) check(System.currentTimeMillis() < end) { "The rows didn't appear" }
     }
 
     private fun frames() {

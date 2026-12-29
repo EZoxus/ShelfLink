@@ -81,7 +81,10 @@ class CatalogRepository(
         if (saved != null) {
             val state = if (isFresh && !refresh) PageState.CURRENT else PageState.REFRESHING
             emit(saved.success.copy(state = state))
-            if (state == PageState.CURRENT) return@flow
+            if (state == PageState.CURRENT) {
+                scope.launch { http.connect(saved.success.url) }
+                return@flow
+            }
         }
         val result = shared(url)
         emit(

@@ -27,6 +27,9 @@ class HttpResponse(
 interface Http {
     suspend fun get(url: String): HttpResponse
 
+    /** Connects to the server of [url] ahead of time, so the next request doesn't have to wait for that. */
+    suspend fun connect(url: String) = Unit
+
     /** Saves the response in [target]. [onProgress] gets a value from 0 to 1, if it's known. */
     suspend fun download(request: DownloadRequest, target: File, onProgress: (Float?) -> Unit)
 }
@@ -80,6 +83,15 @@ class OkHttp(private val client: OkHttpClient) : Http {
             if (source.request(MAX_PAGE_SIZE + 1)) throw IOException("The page is too large")
             HttpResponse(response.request.url.toString(), response.code, source.buffer.readByteArray())
         }
+
+    override suspend fun connect(url: String) {
+        if (client.connectionPool.connectionCount() > 0) return
+        try {
+            client.newCall(request(url).head().build()).await { }
+        } catch (e: IOException) {
+            // The request that needs the connection will find out by itself.
+        }
+    }
 
     override suspend fun download(request: DownloadRequest, target: File, onProgress: (Float?) -> Unit) {
         val call = client.newCall(

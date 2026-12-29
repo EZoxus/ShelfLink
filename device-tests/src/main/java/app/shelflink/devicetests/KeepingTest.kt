@@ -139,7 +139,7 @@ class KeepingTest {
     @Test
     fun f_addingFromThePhone() {
         restart()
-        phone.tap("Add books")
+        phone.tapIcon("Add books")
         Thread.sleep(2500)
         phone.picture("add-from-phone")
         phone.tap(picker("phone-book.*"))

@@ -125,7 +125,7 @@ class AppTest {
         phone.tap("Libraries")
         phone.tap("Add library")
         phone.type("${Phone.SERVER}/opds")
-        phone.tap("Add")
+        phone.confirm("Add")
         phone.see("Popular books")
         phone.picture("library-home")
         phone.tap("Popular books")

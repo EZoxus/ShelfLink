@@ -39,10 +39,26 @@ class Phone {
         val context = instrumentation.targetContext
         val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(APP)) { "$APP isn't installed" }
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
-        if (!device.wait(Until.hasObject(By.pkg(APP)), 30_000)) {
-            picture("failed-open")
-            throw AssertionError("The app didn't open")
+        repeat(15) {
+            if (device.wait(Until.hasObject(By.pkg(APP)), 2_000)) return
+            // On a busy computer, Android can say this about its own home screen, on top of the app.
+            device.findObject(By.textContains("isn't responding"))?.let {
+                note("NOTE Android's message: ${it.text}")
+                device.findObject(By.text("Wait"))?.click()
+            }
         }
+        picture("failed-open")
+        throw AssertionError("The app didn't open")
+    }
+
+    /** Taps the dialog's button, again if the keyboard moved it away from the first tap. */
+    fun confirm(button: String) {
+        repeat(3) {
+            tap(button)
+            if (device.wait(Until.gone(By.text(button)), 12_000)) return
+        }
+        picture("failed-confirm")
+        throw AssertionError("The dialog stays open. On screen: ${words()}")
     }
 
     /** Goes back without waiting for anything. UiDevice.pressBack can take a second longer than the app. */
@@ -232,6 +248,30 @@ class Phone {
         screen.recycle()
         picture.recycle()
         return covers
+    }
+
+    /**
+     * Whether the rows of a library's page can be seen: books, which have a cover in front of their
+     * title, or folders, which don't. It looks at the picture, because what Android tells about the
+     * screen can be half a second late.
+     */
+    fun rowsVisible(books: Boolean): Boolean {
+        val screen = instrumentation.uiAutomation.takeScreenshot() ?: return false
+        val picture = screen.copy(Bitmap.Config.ARGB_8888, false)
+        fun textIn(columns: IntRange): Boolean {
+            var dark = 0
+            for (y in 520 until 2150 step 3) for (x in columns step 3) {
+                val color = picture.getPixel(x, y)
+                if (Color.red(color) < 110 && Color.green(color) < 110 && Color.blue(color) < 110) dark++
+            }
+            return dark > 20
+        }
+        // Only a folder's text runs through the space between a cover and its title.
+        val folders = textIn(184..214)
+        val result = if (books) !folders && textIn(225..480) else folders
+        screen.recycle()
+        picture.recycle()
+        return result
     }
 
     fun note(line: String) {

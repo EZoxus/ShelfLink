@@ -41,7 +41,7 @@ class BrowserTest {
         // A tap that misses the dialog keeps the address.
         phone.device.click(540, 150)
         Thread.sleep(500)
-        phone.tap("Add")
+        phone.confirm("Add")
         phone.see(By.desc("Close website"), 30)
         Thread.sleep(2000)
         phone.picture("browser")
@@ -142,7 +142,7 @@ class BrowserTest {
         phone.tap("Libraries")
         phone.tap("Add library")
         phone.type("${Phone.SERVER}/private/opds")
-        phone.tap("Add")
+        phone.confirm("Add")
         phone.see("This library needs a sign-in")
         phone.typeInto(0, "reader")
         phone.typeInto(1, "wrong")

@@ -20,7 +20,7 @@ class RealSitesTest {
         phone.tap("Libraries")
         phone.tap("Add library")
         phone.type(address)
-        phone.tap("Add")
+        phone.confirm("Add")
         phone.see(By.desc("Close website"), 40)
         Thread.sleep(9000)
         phone.picture("real-$name")

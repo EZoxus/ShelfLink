@@ -19,7 +19,7 @@ class BeforeUpgradeTest {
         phone.tap("Libraries")
         phone.tap("Add library")
         phone.type("${Phone.SERVER}/opds")
-        phone.tap("Add")
+        phone.confirm("Add")
         phone.tap("Test Library")
         phone.tap("Popular books")
         phone.tap(By.textContains("Author 1"))
