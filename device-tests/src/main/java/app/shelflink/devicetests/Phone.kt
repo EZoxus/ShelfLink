@@ -68,6 +68,12 @@ class Phone {
     /** Taps a button that has a picture and no text. */
     fun tapIcon(description: String) = tap(By.desc(description))
 
+    /** Taps one of the tabs at the bottom, and not something else with the same name. */
+    fun tapTab(text: String) {
+        see(text)
+        device.findObjects(By.text(text)).maxBy { it.visibleCenter.y }.click()
+    }
+
     fun tap(selector: BySelector) {
         repeat(5) {
             try {
@@ -81,17 +87,26 @@ class Phone {
     }
 
     fun type(text: String) {
-        val field = see(By.clazz("android.widget.EditText"))
-        // Setting the text alone doesn't give the field the keyboard, and Enter needs it.
-        field.click()
-        field.text = text
+        see(By.clazz("android.widget.EditText"))
+        typeInto(0, text)
     }
 
     fun typeInto(field: Int, text: String) {
         see(By.clazz("android.widget.EditText"))
-        val target = device.findObjects(By.clazz("android.widget.EditText"))[field]
-        target.click()
-        target.text = text
+        repeat(5) {
+            try {
+                val target = device.findObjects(By.clazz("android.widget.EditText"))[field]
+                // Setting the text alone doesn't give the field the keyboard, and Enter needs it.
+                target.click()
+                Thread.sleep(300)
+                device.findObjects(By.clazz("android.widget.EditText"))[field].text = text
+                return
+            } catch (e: StaleObjectException) {
+                // The keyboard moved the screen.
+                Thread.sleep(200)
+            }
+        }
+        throw AssertionError("Can't type $text")
     }
 
     /** Taps something on a web page. */
@@ -182,5 +197,8 @@ class Phone {
 
         /** The computer that runs the emulator, as seen from inside it. */
         const val SERVER = "http://10.0.2.2:8099"
+
+        /** The same computer without any catalog. */
+        const val SITE = "http://10.0.2.2:8098"
     }
 }

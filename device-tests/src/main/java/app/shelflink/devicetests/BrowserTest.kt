@@ -36,7 +36,7 @@ class BrowserTest {
         Thread.sleep(500)
         phone.picture("libraries")
         phone.tap("Add library")
-        phone.type("${Phone.SERVER}/site")
+        phone.type("${Phone.SITE}/site")
         phone.picture("add-library")
         phone.tap("Add")
         phone.see(By.desc("Close website"), 30)
@@ -155,7 +155,7 @@ class BrowserTest {
         phone.closeApp()
         phone.openApp()
         phone.tap("Libraries")
-        phone.tap(By.textContains("10.0.2.2"))
+        phone.tap(By.text("10.0.2.2:8099"))
         phone.seeContaining("Author 1")
     }
 

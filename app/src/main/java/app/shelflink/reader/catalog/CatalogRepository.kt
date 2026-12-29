@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
+import java.net.URL
 
 sealed interface PageResult {
     data class Success(
@@ -124,6 +125,11 @@ class CatalogRepository(
             if (result is PageResult.Success) return found(result, website = null)
             if (response == null) continue
 
+            if (result == PageResult.NeedsSignIn && URL(response.url).path.length > 1) {
+                // The exact address of a private catalog. Another one on the same server isn't meant.
+                val library = Library(siteTitle(response), response.url, website = Urls.resolve(response.url, "/"))
+                return FindResult.NeedsSignIn(library)
+            }
             val linked = catalogLinks(response)
             val usual = USUAL_PATHS.mapNotNull { Urls.resolve(response.url, it) }
             val website = Library(siteTitle(response), response.url, LibraryKind.WEBSITE)

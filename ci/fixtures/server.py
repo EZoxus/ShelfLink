@@ -149,6 +149,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def route(self):
         url = urlparse(self.path)
+        if self.server.server_port != PORT and not url.path.startswith(("/site", "/files")):
+            return self.answer(page("Not found", ""), status=404)
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
         path, number = url.path, int(query.get("page", 1))
         everything = list(range(1, BOOKS + 1))
@@ -218,6 +220,8 @@ if __name__ == "__main__":
     for n in range(1, 60):
         cover(n, "L"), cover(n, "S")
     print("cover sizes", len(cover(1, "L")), len(cover(1, "S")), flush=True)
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
-    server.daemon_threads = True
-    server.serve_forever()
+    # The second address only has the website, without a catalog anywhere on it.
+    for port in (PORT, PORT - 1):
+        server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+        server.daemon_threads = True
+        threading.Thread(target=server.serve_forever).start()

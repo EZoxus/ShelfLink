@@ -44,7 +44,6 @@ import org.readium.r2.shared.publication.services.search.search
 import org.readium.r2.shared.util.getOrElse
 import java.io.File
 import java.util.UUID
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 sealed interface ReaderState {
@@ -239,8 +238,10 @@ class ReaderViewModel(
             val place = bookmark.locator.toLocator() ?: return@find false
             if (place.href != location.href) return@find false
             if (pdfText != null) return@find place.locations.position == location.locations.position
-            val distance = abs((place.locations.progression ?: 0.0) - (location.locations.progression ?: 0.0))
-            distance < 0.5 / page.count.coerceAtLeast(20)
+            // From the start of this page to the start of the next one. With another text size, the
+            // bookmark can be anywhere in between.
+            val distance = (place.locations.progression ?: 0.0) - (location.locations.progression ?: 0.0)
+            distance > -0.002 && distance < 1.0 / page.count - 0.002
         }
     }
 

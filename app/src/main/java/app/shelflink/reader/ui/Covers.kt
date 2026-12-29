@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,6 +59,11 @@ fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier 
     ) {
         if (!loaded) {
             val large = maxWidth > 90.dp
+            // Small enough for the longest word, because words shouldn't be split. As part of a
+            // picture, the letters don't follow the phone's text size.
+            val longest = title.split(' ', '-').maxOf { it.length }.coerceAtLeast(1)
+            val letters = minOf(if (large) 15.dp else 7.dp, maxWidth * 0.76f / (longest * 0.6f))
+            val size = with(LocalDensity.current) { letters.toSp() }
             Column(
                 Modifier.fillMaxSize().padding(maxWidth * 0.12f),
                 verticalArrangement = Arrangement.SpaceBetween,
@@ -66,8 +72,8 @@ fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier 
                     title,
                     color = Color(0xFFF6EFDF),
                     style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = if (large) 15.sp else 7.sp,
-                        lineHeight = if (large) 19.sp else 9.sp,
+                        fontSize = size,
+                        lineHeight = size * 1.27f,
                     ),
                     maxLines = if (large) 5 else 6,
                     overflow = TextOverflow.Ellipsis,

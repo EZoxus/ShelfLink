@@ -87,7 +87,7 @@ class AppTest {
     @Test
     fun c_statistics() {
         restart()
-        phone.tap("Reading")
+        phone.tapTab("Reading")
         phone.see("Your reading")
         phone.picture("stats")
     }
@@ -179,7 +179,7 @@ class AppTest {
         Thread.sleep(1500)
         phone.picture("$name-book")
         restart()
-        phone.tap("Reading")
+        phone.tapTab("Reading")
         Thread.sleep(500)
         phone.picture("$name-stats")
         phone.tap("Shelf")

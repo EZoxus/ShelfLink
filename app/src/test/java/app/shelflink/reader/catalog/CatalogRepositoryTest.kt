@@ -76,6 +76,18 @@ class CatalogRepositoryTest {
     }
 
     @Test
+    fun `the exact address of a private catalog isn't swapped for a public one`() = runTest {
+        val site = FakeHttp(
+            "https://home.org/mine/opds" to HttpResponse("https://home.org/mine/opds", 401, ByteArray(0)),
+            "https://home.org/opds" to HttpResponse("https://home.org/opds", 200, sample("gutenberg-home.xml")),
+        )
+        assertEquals(
+            FindResult.NeedsSignIn(Library("home.org", "https://home.org/mine/opds", website = "https://home.org/")),
+            find(site, "home.org/mine/opds"),
+        )
+    }
+
+    @Test
     fun `searches Project Gutenberg even though its search file is missing`() = runTest {
         val search = Search.Description("https://www.gutenberg.org/catalog/osd-books.xml")
         assertEquals(

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the device tests in an emulator. Everything worth looking at ends up in results/.
+# Runs one part of the device tests in an emulator: device.sh speed|screens. Everything worth looking at ends up in results/.
 set -uo pipefail
 mkdir -p results
 APP=app.shelflink.reader.test
@@ -19,16 +19,21 @@ run() { # label, test class
 }
 
 adb install -r device-tests.apk
-if [ "${ONLY_NEW:-}" != yes ]; then
-  adb install -r old.apk
-  run before LibraryTimingTest
-  run before BeforeUpgradeTest
-fi
-# Installed over the old version, as an update on a phone.
-adb install -r new.apk || failed=1
-[ "${ONLY_NEW:-}" = yes ] || run after AfterUpgradeTest
-run after LibraryTimingTest
-for test in BrowserTest ReaderTest AppTest; do run after "$test"; done
+case "$1" in
+  speed)
+    adb install -r old.apk
+    run before LibraryTimingTest
+    run before BeforeUpgradeTest
+    # Installed over the old version, as an update on a phone.
+    adb install -r new.apk || failed=1
+    run after AfterUpgradeTest
+    run after LibraryTimingTest
+    ;;
+  screens)
+    adb install -r new.apk || failed=1
+    for test in BrowserTest ReaderTest AppTest; do run after "$test"; done
+    ;;
+esac
 
 adb pull "/sdcard/Android/data/$TESTS/files" results/pictures
 adb logcat -d -v time | grep -E 'ShelfLink|AndroidRuntime|FATAL|app\.shelflink|chromium' | tail -3000 > results/logcat.txt
