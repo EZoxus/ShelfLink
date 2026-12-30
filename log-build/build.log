@@ -1,0 +1,239 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :device-tests:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :device-tests:prePreviewBuild UP-TO-DATE
+> Task :device-tests:checkTestedAppObfuscationPreview
+> Task :app:generateDebugResources
+> Task :device-tests:generatePreviewResources FROM-CACHE
+> Task :device-tests:packagePreviewResources FROM-CACHE
+> Task :device-tests:processPreviewNavigationResources FROM-CACHE
+> Task :app:packageDebugResources
+> Task :device-tests:parsePreviewLocalResources FROM-CACHE
+> Task :device-tests:generatePreviewRFile FROM-CACHE
+> Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:parseDebugLocalResources
+> Task :device-tests:javaPreCompilePreview FROM-CACHE
+> Task :device-tests:generatePreviewAssets UP-TO-DATE
+> Task :device-tests:mergePreviewAssets
+> Task :device-tests:compressPreviewAssets FROM-CACHE
+> Task :device-tests:generatePreviewGlobalSynthetics FROM-CACHE
+> Task :device-tests:desugarPreviewFileDependencies FROM-CACHE
+> Task :device-tests:checkPreviewDuplicateClasses
+> Task :device-tests:checkPreviewAarMetadata
+> Task :device-tests:mergeExtDexPreview FROM-CACHE
+> Task :device-tests:mergeLibDexPreview FROM-CACHE
+> Task :device-tests:mapPreviewSourceSetPaths
+> Task :device-tests:compilePreviewNavigationResources FROM-CACHE
+> Task :device-tests:mergePreviewResources FROM-CACHE
+> Task :device-tests:mergePreviewManifest
+> Task :device-tests:processPreviewManifest
+> Task :device-tests:processPreviewResources FROM-CACHE
+> Task :device-tests:mergePreviewJniLibFolders
+> Task :device-tests:mergePreviewNativeLibs NO-SOURCE
+> Task :device-tests:stripPreviewDebugSymbols NO-SOURCE
+> Task :device-tests:validateSigningPreview
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:generateDebugRFile
+> Task :device-tests:writePreviewSigningConfigVersions
+> Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:prePreviewBuild UP-TO-DATE
+> Task :app:mergePreviewJniLibFolders
+> Task :app:processDebugManifestForPackage
+> Task :app:mergePreviewNativeLibs
+
+> Task :app:stripPreviewDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libpdfium.cr.so, libpdfiumandroid.so. Run with --info option to learn more.
+
+> Task :app:extractPreviewNativeSymbolTables FROM-CACHE
+> Task :app:mergePreviewNativeDebugMetadata NO-SOURCE
+> Task :app:mergePreviewArtProfile
+> Task :app:processDebugResources
+> Task :app:expandPreviewL8ArtProfileWildcards FROM-CACHE
+> Task :app:generatePreviewResources FROM-CACHE
+> Task :app:packagePreviewResources
+> Task :app:checkPreviewDuplicateClasses
+> Task :app:processPreviewNavigationResources FROM-CACHE
+> Task :app:parsePreviewLocalResources FROM-CACHE
+> Task :app:generatePreviewRFile FROM-CACHE
+> Task :app:javaPreCompilePreview FROM-CACHE
+> Task :app:checkPreviewAarMetadata
+> Task :app:mapPreviewSourceSetPaths
+> Task :app:compilePreviewNavigationResources FROM-CACHE
+> Task :app:mergePreviewResources
+> Task :app:createPreviewCompatibleScreenManifests
+> Task :app:extractDeepLinksPreview FROM-CACHE
+> Task :app:processPreviewMainManifest
+> Task :app:processPreviewManifest
+> Task :app:processPreviewManifestForPackage
+> Task :app:processPreviewResources
+> Task :app:extractProguardFiles
+> Task :app:mergePreviewStartupProfile
+> Task :app:generatePreviewAssets UP-TO-DATE
+> Task :app:mergePreviewAssets
+> Task :app:compressPreviewAssets
+> Task :app:extractPreviewVersionControlInfo
+> Task :app:collectPreviewDependencies
+> Task :app:sdkPreviewDependencyData
+> Task :app:validateSigningPreview
+> Task :app:writePreviewAppMetadata
+> Task :app:writePreviewSigningConfigVersions
+> Task :device-tests:compilePreviewKotlin
+> Task :device-tests:compilePreviewJavaWithJavac NO-SOURCE
+> Task :device-tests:processPreviewJavaRes
+> Task :device-tests:mergePreviewJavaResource
+> Task :device-tests:dexBuilderPreview
+> Task :device-tests:mergeProjectDexPreview
+> Task :device-tests:packagePreview
+> Task :device-tests:createPreviewApkListingFileRedirect
+> Task :device-tests:assemblePreview
+> Task :app:compileDebugKotlin
+> Task :app:compilePreviewKotlin
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/browse/BrowseScreen.kt:189:36 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/browse/BrowseScreen.kt:232:42 Unnecessary safe call on a non-null receiver of type 'Content.Page'.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/browse/BrowseScreen.kt:299:40 Unnecessary safe call on a non-null receiver of type 'Content.Page'.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:26:8 'class NotificationCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:46:35 'class MediaSessionCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:52:9 'class AudioFocusRequestCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:52:33 'constructor(p0: Int): AudioFocusRequestCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:52:41 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:54:17 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:54:39 'constructor(): AudioAttributesCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:55:31 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:56:37 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:77:19 'constructor(p0: Context, p1: String): MediaSessionCompat' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:78:53 'class Callback : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:101:44 'class MediaButtonReceiver : BroadcastReceiver' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:108:9 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:121:24 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:128:13 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:128:33 'constructor(): MediaMetadataCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:129:28 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:130:28 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:134:13 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:134:33 'constructor(): PlaybackStateCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:136:34 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:136:73 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:137:21 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:140:21 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:140:56 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:141:25 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:141:66 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:142:25 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:142:68 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:150:36 'class MediaButtonReceiver : BroadcastReceiver' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:158:37 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:159:108 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:163:37 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:163:75 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:165:100 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:166:23 'constructor(): NotificationCompat.MediaStyle' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/web/WebScreen.kt:261:44 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/browse/BrowseScreen.kt:189:36 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/browse/BrowseScreen.kt:232:42 Unnecessary safe call on a non-null receiver of type 'Content.Page'.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/browse/BrowseScreen.kt:299:40 Unnecessary safe call on a non-null receiver of type 'Content.Page'.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:26:8 'class NotificationCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:46:35 'class MediaSessionCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:52:9 'class AudioFocusRequestCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:52:33 'constructor(p0: Int): AudioFocusRequestCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:52:41 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:54:17 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:54:39 'constructor(): AudioAttributesCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:55:31 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:56:37 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:77:19 'constructor(p0: Context, p1: String): MediaSessionCompat' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:78:53 'class Callback : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:101:44 'class MediaButtonReceiver : BroadcastReceiver' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:108:9 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:121:24 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:128:13 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:128:33 'constructor(): MediaMetadataCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:129:28 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:130:28 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:134:13 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:134:33 'constructor(): PlaybackStateCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:136:34 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:136:73 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:137:21 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:140:21 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:140:56 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:141:25 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:141:66 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:142:25 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:142:68 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:150:36 'class MediaButtonReceiver : BroadcastReceiver' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:158:37 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:159:108 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:163:37 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:163:75 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:165:100 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/speech/SpeechService.kt:166:23 'constructor(): NotificationCompat.MediaStyle' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/main/java/app/shelflink/reader/web/WebScreen.kt:261:44 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compilePreviewJavaWithJavac NO-SOURCE
+> Task :app:mergePreviewGeneratedProguardFiles
+> Task :app:processPreviewJavaRes
+> Task :app:expandPreviewArtProfileWildcards
+> Task :app:generatePreviewLintVitalReportModel
+> Task :app:mergePreviewJavaResource
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/test/java/app/shelflink/reader/books/DownloadsTest.kt:47:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/ShelfLink/ShelfLink/app/src/test/java/app/shelflink/reader/books/DownloadsTest.kt:95:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:producePreviewComposeMapping
+
+> Task :app:testDebugUnitTest
+
+WordsTest > a Turkish word is explained without examples and other words FAILED
+    java.lang.AssertionError at WordsTest.kt:63
+
+113 tests completed, 1 failed
+
+> Task :app:testDebugUnitTest FAILED
+> Task :app:reportPreviewComposeMappingErrors
+> Task :app:lintVitalAnalyzePreview
+> Task :app:minifyPreviewWithR8
+> Task :app:lintVitalReportPreview
+> Task :app:lintVitalPreview
+> Task :app:mergePreviewComposeMapping
+> Task :app:convertShrunkResourcesToBinaryPreview
+> Task :app:optimizePreviewResources
+Info: Class kotlin.Metadata has malformed kotlin.metadata(): java.lang.IllegalArgumentException: Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0. To support newer versions, update the kotlin-metadata-jvm library.
+> Task :app:l8DexDesugarLibPreview
+> Task :app:compilePreviewArtProfile
+> Task :app:packagePreview
+> Task :app:createPreviewApkListingFileRedirect
+> Task :app:assemblePreview
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798671767997.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/ShelfLink/ShelfLink/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/ShelfLink/ShelfLink/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 2m 46s
+107 actionable tasks: 80 executed, 27 from cache
