@@ -128,13 +128,16 @@ class OkHttp(private val client: OkHttpClient) : Http {
         }
     }
 
-    private fun request(url: String): Request.Builder =
-        Request.Builder()
-            .url(url.toHttpUrlOrNull() ?: throw IOException("Not a web address"))
-            .header("User-Agent", "ShelfLink")
+    private fun request(url: String): Request.Builder {
+        val address = url.toHttpUrlOrNull() ?: throw IOException("Not a web address")
+        return Request.Builder().url(address)
+            .header("User-Agent", if (address.host.endsWith(".wiktionary.org")) WIKTIONARY_AGENT else "ShelfLink")
+    }
 
     private companion object {
         const val MAX_PAGE_SIZE = 16L * 1024 * 1024
+        /** Wiktionary refuses apps that don't say what they are. */
+        const val WIKTIONARY_AGENT = "ShelfLink/0.4 (Android e-book reader)"
         const val ACCEPT = "application/opds+json, application/atom+xml, */*;q=0.8"
     }
 }

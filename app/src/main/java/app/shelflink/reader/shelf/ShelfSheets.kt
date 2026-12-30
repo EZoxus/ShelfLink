@@ -1,13 +1,17 @@
 package app.shelflink.reader.shelf
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
@@ -39,13 +43,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shelflink.reader.R
 import app.shelflink.reader.data.Book
 import app.shelflink.reader.data.BookCollection
+import app.shelflink.reader.data.ShelfBackground
 import app.shelflink.reader.data.ShelfLayout
 import app.shelflink.reader.data.ShelfSettings
 import app.shelflink.reader.data.ShelfSort
@@ -88,11 +98,59 @@ fun ShelfOptionsSheet(
                     FilterChip(settings.sort == sort, { onChange { it.copy(sort = sort) } }, { Text(stringResource(sort.label)) })
                 }
             }
+            SectionTitle(stringResource(R.string.shelf_background))
+            BackgroundChoices(settings.background) { chosen -> onChange { it.copy(background = chosen) } }
             SwitchRow(stringResource(R.string.reverse_order), settings.reversed) { on -> onChange { it.copy(reversed = on) } }
             SwitchRow(stringResource(R.string.show_continue), settings.showContinue) { on -> onChange { it.copy(showContinue = on) } }
+            SwitchRow(stringResource(R.string.group_series), settings.groupSeries) { on -> onChange { it.copy(groupSeries = on) } }
         }
     }
 }
+
+/** What the shelf is made of, with a piece of each to look at. */
+@Composable
+fun BackgroundChoices(chosen: ShelfBackground, onChoose: (ShelfBackground) -> Unit) {
+    val natural = ImageBitmap.imageResource(R.drawable.wood_natural)
+    val black = ImageBitmap.imageResource(R.drawable.wood_black)
+    FlowRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (background in ShelfBackground.entries) {
+            val pieces = when (background) {
+                ShelfBackground.AUTOMATIC -> listOf(natural, black)
+                ShelfBackground.NATURAL -> listOf(natural)
+                ShelfBackground.BLACK -> listOf(black)
+                ShelfBackground.PLAIN -> emptyList()
+            }
+            FilterChip(
+                selected = background == chosen,
+                onClick = { onChoose(background) },
+                label = { Text(stringResource(background.label)) },
+                leadingIcon = if (pieces.isEmpty()) null else ({
+                    Row(Modifier.clip(CircleShape)) {
+                        for (piece in pieces) {
+                            Image(piece, null, Modifier.size(20.dp / pieces.size, 20.dp), contentScale = ContentScale.Crop)
+                        }
+                    }
+                }),
+            )
+        }
+    }
+    if (chosen == ShelfBackground.AUTOMATIC) {
+        Text(
+            stringResource(R.string.background_automatic_detail),
+            Modifier.padding(20.dp, 0.dp, 20.dp, 8.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private val ShelfBackground.label
+    get() = when (this) {
+        ShelfBackground.AUTOMATIC -> R.string.background_automatic
+        ShelfBackground.NATURAL -> R.string.background_natural
+        ShelfBackground.BLACK -> R.string.background_black
+        ShelfBackground.PLAIN -> R.string.background_plain
+    }
 
 private val ShelfLayout.label
     get() = when (this) {
@@ -144,6 +202,13 @@ fun BookSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(book.title, style = MaterialTheme.typography.titleLarge)
                     book.author?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    book.series?.let { series ->
+                        Text(
+                            listOfNotNull(series, book.seriesPlace?.let { stringResource(R.string.series_place, it) }).joinToString(" · "),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     val seconds = log?.secondsIn(bookId) ?: 0
                     val facts = listOfNotNull(
                         book.format.name,
@@ -239,21 +304,34 @@ fun BookSheet(
 private fun EditDialog(book: Book, model: ShelfViewModel, onDismiss: () -> Unit) {
     var title by remember { mutableStateOf(book.title) }
     var author by remember { mutableStateOf(book.author.orEmpty()) }
+    var series by remember { mutableStateOf(book.series.orEmpty()) }
+    var number by remember { mutableStateOf(book.seriesPlace.orEmpty()) }
     AlertDialog(
         properties = TypingDialog,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.edit_details)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.book_title)) })
                 OutlinedTextField(author, { author = it }, label = { Text(stringResource(R.string.author)) })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(series, { series = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.series)) })
+                    OutlinedTextField(
+                        number,
+                        { text -> number = text.filter { it.isDigit() || it in ".," }.take(5) },
+                        Modifier.width(84.dp),
+                        label = { Text(stringResource(R.string.series_number), maxLines = 1) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
                     onDismiss()
-                    model.rename(book, title, author)
+                    model.changeDetails(book, title, author, series, number)
                 },
                 enabled = title.isNotBlank(),
             ) { Text(stringResource(R.string.save)) }

@@ -186,6 +186,11 @@ class WebActivity : AppCompatActivity() {
         override fun read(bookId: String) = startActivity(ReaderActivity.intent(this@WebActivity, bookId))
         override fun dismissDownload(id: String) = app.downloads.dismiss(id)
         override fun cancelDownload(id: String) = app.downloads.cancel(id)
+
+        override fun openDownload(id: String) {
+            app.downloads.dismiss(id)
+            webView.loadUrl(id)
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -216,16 +221,17 @@ class WebActivity : AppCompatActivity() {
         val page = webView.url?.takeIf { it.startsWith("http") }
         started = started + url
         when (Uri.parse(url).scheme?.lowercase()) {
-            "http", "https" -> app.downloads.start(
-                DownloadRequest(
+            "http", "https" -> {
+                val request = DownloadRequest(
                     url = url,
                     userAgent = userAgent,
                     referer = page,
                     cookies = { CookieManager.getInstance().getCookie(it) },
-                ),
-                title = name,
-                source = page,
-            )
+                )
+                app.downloads.start(url, name, page) { file, onProgress ->
+                    app.downloads.fetch(request, file, throughPage = { target -> pageFiles.fetch(url, target, onProgress) }, onProgress)
+                }
+            }
             // The file only exists as long as the page does, so this one needs the page.
             "blob" -> app.downloads.start(url, state.title.ifBlank { name }, page) { file, onProgress ->
                 pageFiles.fetch(url, file, onProgress)

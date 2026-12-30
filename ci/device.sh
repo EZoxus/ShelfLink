@@ -37,7 +37,7 @@ case "$1" in
     ;;
   screens)
     adb install -r new.apk || failed=1
-    for test in BrowserTest ReaderTest AppTest; do run after "$test"; done
+    for test in BrowserTest ReaderTest AppTest ShelfTest; do run after "$test"; done
     python3 -c "import sys; sys.path.insert(0, 'ci/fixtures'); from books import alice_epub; open('phone-book.epub', 'wb').write(alice_epub('Phone Book'))"
     adb push phone-book.epub /sdcard/Download/
     adb shell content call --uri content://media --method scan_volume --arg external_primary

@@ -11,6 +11,7 @@ import app.shelflink.reader.catalog.OkHttp
 import app.shelflink.reader.catalog.PageCache
 import app.shelflink.reader.catalog.SignIns
 import app.shelflink.reader.catalog.createHttpClient
+import app.shelflink.reader.data.AutoBackup
 import app.shelflink.reader.data.Backup
 import app.shelflink.reader.data.BookStore
 import app.shelflink.reader.data.CollectionStore
@@ -22,6 +23,8 @@ import app.shelflink.reader.speech.PhoneSpeechEngine
 import app.shelflink.reader.speech.Sentence
 import app.shelflink.reader.speech.SpeechPlayer
 import app.shelflink.reader.speech.SpeechService
+import app.shelflink.reader.words.Dictionary
+import app.shelflink.reader.words.Translator
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -64,6 +67,8 @@ class ShelfLinkApp : Application(), SingletonImageLoader.Factory {
     val importer by lazy { BookImporter(this, books, opener) }
     val backup by lazy { Backup(books, notes, collections, readingLog, libraries, cacheDir) }
 
+    val autoBackup by lazy { AutoBackup(contentResolver, backup, books, settings) }
+
     private val speechEngine by lazy { PhoneSpeechEngine(this) }
 
     /** Reads books aloud. It's here because it goes on when the reader closes. */
@@ -98,6 +103,9 @@ class ShelfLinkApp : Application(), SingletonImageLoader.Factory {
     val libraries by lazy { LibraryStore(File(filesDir, "libraries.json")) }
     val catalogs by lazy { CatalogRepository(http, scope, PageCache(File(cacheDir, "pages"))) }
     val downloads by lazy { Downloads(scope, http, File(cacheDir, "downloads"), importer::import) }
+
+    val dictionary by lazy { Dictionary(http) }
+    val translator by lazy { Translator(http) }
 
     /** Covers use the same connections as pages, and are kept on the phone once loaded. */
     override fun newImageLoader(context: PlatformContext): ImageLoader =

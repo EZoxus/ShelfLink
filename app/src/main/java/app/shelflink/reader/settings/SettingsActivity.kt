@@ -14,6 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import app.shelflink.reader.R
 import app.shelflink.reader.ShelfLinkApp
@@ -43,12 +44,16 @@ class SettingsActivity : AppCompatActivity() {
             val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
                 it?.let(model::restoreBackup)
             }
+            val folder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) {
+                it?.let(model::startAutoBackup)
+            }
             ShelfLinkTheme {
                 SettingsScreen(
                     model = model,
                     onBack = ::finish,
                     onSaveBackup = { save.launch("ShelfLink-${LocalDate.now()}.zip") },
                     onRestoreBackup = { restore.launch(arrayOf("application/zip", "application/octet-stream")) },
+                    onChooseFolder = { folder.launch(null) },
                     onOpenSourceCode = { startActivity(WebActivity.intent(this, SOURCE_CODE, "ShelfLink")) },
                 )
             }
@@ -75,14 +80,29 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun saveBackup(uri: Uri) = work {
         val output = app.contentResolver.openOutputStream(uri, "wt") ?: throw IOException()
         app.backup.save(output)
-        app.getString(R.string.backup_saved)
+        words.getString(R.string.backup_saved)
     }
 
     fun restoreBackup(uri: Uri) = work {
         val input = app.contentResolver.openInputStream(uri) ?: throw IOException()
         val added = input.use { app.backup.restore(it) }
-        app.resources.getQuantityString(R.plurals.backup_restored, added, added)
+        words.resources.getQuantityString(R.plurals.backup_restored, added, added)
     }
+
+    /** Uses the folder from now on, and saves a first backup in it to see that it works. */
+    fun startAutoBackup(folder: Uri) {
+        app.autoBackup.use(folder)
+        backUpNow()
+    }
+
+    fun backUpNow() = work {
+        words.getString(if (app.autoBackup.save()) R.string.backup_saved else R.string.auto_backup_failed)
+    }
+
+    fun stopAutoBackup() = app.autoBackup.stop()
+
+    /** The app itself keeps the phone's language on older versions of Android. Its screens don't. */
+    private val words get() = ContextCompat.getContextForLanguage(app)
 
     /** Removes what the app can load again: pages, covers, and the cookies of websites. */
     fun clearLibraryData() = work {
@@ -93,7 +113,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
         CookieManager.getInstance().removeAllCookies(null)
         WebStorage.getInstance().deleteAllData()
-        app.getString(R.string.library_data_cleared)
+        words.getString(R.string.library_data_cleared)
     }
 
     /** Runs in the app's scope, so that leaving the screen can't cut a backup in half. */
@@ -104,7 +124,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             val message = try {
                 job()
             } catch (e: IOException) {
-                app.getString(R.string.backup_failed)
+                words.getString(R.string.backup_failed)
             } finally {
                 _working.value = false
             }

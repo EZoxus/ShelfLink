@@ -4,6 +4,7 @@ import app.shelflink.reader.catalog.DownloadRequest
 import app.shelflink.reader.catalog.Http
 import app.shelflink.reader.catalog.HttpStatusException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.withContext
 
 data class DownloadItem(
     /** The address of the file. */
@@ -44,6 +46,39 @@ class Downloads(
     /** [source] is the web page that the book is from. */
     fun start(request: DownloadRequest, title: String, source: String? = null) =
         start(request.url, title, source) { file, onProgress -> http.download(request, file, onProgress) }
+
+    /**
+     * Downloads a file that a website offered to the browser.
+     *
+     * Some sites only give it to the browser itself, for example after someone has ticked "I'm human"
+     * there. The app's own request is then refused or gets a web page, so [throughPage] asks once
+     * more, as a part of the page that is open.
+     */
+    suspend fun fetch(
+        request: DownloadRequest,
+        target: File,
+        throughPage: suspend (File) -> Unit,
+        onProgress: (Float?) -> Unit,
+    ) {
+        val refused = try {
+            http.download(request, target, onProgress)
+            if (!withContext(Dispatchers.IO) { FileInspector.isWebPage(target) }) return
+            null
+        } catch (e: HttpStatusException) {
+            e
+        }
+        val second = File(target.path + ".page")
+        try {
+            onProgress(null)
+            throughPage(second)
+            withContext(Dispatchers.IO) { second.copyTo(target, overwrite = true) }
+        } catch (e: IOException) {
+            // The first answer says more about what is wrong.
+            if (refused != null) throw refused
+        } finally {
+            second.delete()
+        }
+    }
 
     /** Adds a book that [fetch] writes to a file. */
     fun start(

@@ -25,9 +25,22 @@
   const send = async (url, id) => {
     const post = message => window.shelflinkFiles.postMessage(JSON.stringify({ id, ...message }));
     try {
-      const file = files.get(url) || await (await fetch(url)).blob();
-      for (let start = 0; start < file.size; start += PIECE) {
-        post({ size: file.size, data: await toBase64(file.slice(start, start + PIECE)) });
+      const file = files.get(url);
+      if (file) {
+        for (let start = 0; start < file.size; start += PIECE) {
+          post({ size: file.size, data: await toBase64(file.slice(start, start + PIECE)) });
+        }
+      } else {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(response.status);
+        const size = Number(response.headers.get('content-length')) || 0;
+        // Sent on as it comes in, so the app can see that a large file is still on its way.
+        const reader = response.body.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value.length) post({ size, data: await toBase64(new Blob([value])) });
+        }
       }
       post({ done: true });
     } catch (error) {

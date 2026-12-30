@@ -38,11 +38,20 @@ sealed interface ShelfFilter {
     data object Finished : ShelfFilter
     data object Favourites : ShelfFilter
     data class InCollection(val id: String) : ShelfFilter
+    data class InSeries(val name: String) : ShelfFilter
+}
+
+/** One place on the shelf: a book, or the books of a series in their order. */
+data class ShelfItem(val books: List<Book>) {
+    val isStack get() = books.size > 1
+
+    /** The book to show on top: the first one of a series that isn't finished yet. */
+    val book get() = books.firstOrNull { !it.isFinished } ?: books.first()
 }
 
 data class ShelfState(
     /** Null while the shelf is loading. */
-    val books: List<Book>? = null,
+    val items: List<ShelfItem>? = null,
     /** True if there are no books at all, and not only none that match. */
     val isEmpty: Boolean = false,
     val collections: List<BookCollection> = emptyList(),
@@ -74,9 +83,13 @@ fun arrangeShelf(
             ShelfFilter.Finished -> book.isFinished
             ShelfFilter.Favourites -> book.isFavourite
             is ShelfFilter.InCollection -> collection != null && book.id in collection.books
+            is ShelfFilter.InSeries -> book.series.isSeries(filter.name)
         }
-        matches && (wanted.isEmpty() || wanted in book.title.lowercase() || wanted in book.author.orEmpty().lowercase())
+        matches && (wanted.isEmpty() || wanted in book.title.lowercase() || wanted in book.author.orEmpty().lowercase() ||
+            wanted in book.series.orEmpty().lowercase())
     }
+    // A series is always in its own order, however the shelf is sorted.
+    if (filter is ShelfFilter.InSeries) return shown.sortedWith(SERIES_ORDER)
     val sorted = when (settings.sort) {
         ShelfSort.RECENT -> shown.sortedByDescending { it.lastOpenedAt ?: it.addedAt }
         ShelfSort.ADDED -> shown.sortedByDescending { it.addedAt }
@@ -88,6 +101,21 @@ fun arrangeShelf(
         ShelfSort.PROGRESS -> shown.sortedByDescending { if (it.isFinished) 1.0 else it.progress ?: 0.0 }
     }
     return if (settings.reversed) sorted.reversed() else sorted
+}
+
+private val SERIES_ORDER = compareBy<Book>({ it.seriesNumber ?: Double.MAX_VALUE }, { it.title.sortKey() })
+
+private fun String?.isSeries(name: String) = this != null && trim().equals(name.trim(), ignoreCase = true)
+
+/** Puts the books of a series together, where the first one of them was. */
+fun stackSeries(books: List<Book>): List<ShelfItem> {
+    val series = books.filter { !it.series.isNullOrBlank() }.groupBy { it.series.orEmpty().trim().lowercase() }.filterValues { it.size > 1 }
+    val placed = mutableSetOf<String>()
+    return books.mapNotNull { book ->
+        val name = book.series.orEmpty().trim().lowercase()
+        val stack = series[name] ?: return@mapNotNull ShelfItem(listOf(book))
+        if (placed.add(name)) ShelfItem(stack.sortedWith(SERIES_ORDER)) else null
+    }
 }
 
 private val ARTICLES = Regex("^(the|a|an)\\s+")
@@ -106,7 +134,11 @@ class ShelfViewModel(application: Application) : AndroidViewModel(application) {
     ) { books, collections, choices, settings ->
         val all = collections.orEmpty()
         ShelfState(
-            books = books?.let { arrangeShelf(it, all, choices.filter, choices.words, settings.shelf) },
+            items = books?.let {
+                val arranged = arrangeShelf(it, all, choices.filter, choices.words, settings.shelf)
+                // Someone who searches wants to see the book itself.
+                if (settings.shelf.groupSeries && choices == Choices()) stackSeries(arranged) else arranged.map { book -> ShelfItem(listOf(book)) }
+            },
             isEmpty = books?.isEmpty() == true,
             collections = all,
             filter = choices.filter,
@@ -119,12 +151,13 @@ class ShelfViewModel(application: Application) : AndroidViewModel(application) {
 
     val state = combine(shelf, importsRunning, notices) { shelf, running, notices ->
         shelf.copy(importing = running > 0, notices = notices)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShelfState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShelfState(settings = app.settings.settings.value.shelf))
 
     init {
         viewModelScope.launch { app.books.load() }
         viewModelScope.launch { app.collections.load() }
         viewModelScope.launch { app.readingLog.load() }
+        app.scope.launch { app.importer.updateOldBooks() }
     }
 
     val books = app.books.books
@@ -164,8 +197,14 @@ class ShelfViewModel(application: Application) : AndroidViewModel(application) {
         app.scope.launch { app.removeBook(book.id) }
     }
 
-    fun rename(book: Book, title: String, author: String) = edit(book) {
-        it.copy(title = title.trim(), author = author.trim().ifEmpty { null })
+    fun changeDetails(book: Book, title: String, author: String, series: String, number: String) = edit(book) {
+        val name = series.trim().ifEmpty { null }
+        it.copy(
+            title = title.trim(),
+            author = author.trim().ifEmpty { null },
+            series = name,
+            seriesNumber = if (name == null) null else number.trim().replace(',', '.').toDoubleOrNull(),
+        )
     }
 
     fun setFavourite(book: Book, favourite: Boolean) = edit(book) { it.copy(isFavourite = favourite) }

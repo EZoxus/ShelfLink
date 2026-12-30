@@ -1,5 +1,6 @@
 package app.shelflink.reader.ui
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
@@ -288,6 +291,27 @@ fun SheetBars() {
                 isAppearanceLightStatusBars = isLight
                 isAppearanceLightNavigationBars = isLight
             }
+        }
+    }
+}
+
+/**
+ * Makes the phone's clock and signs dark on a light screen, whatever the phone's own theme is.
+ *
+ * [behind] is the colour of the app around this screen. When that changes, this has to be done again.
+ */
+@Composable
+fun WindowBars(isLight: Boolean, behind: Color? = null) {
+    val view = LocalView.current
+    val window = LocalActivity.current?.window ?: return
+    DisposableEffect(window, isLight, behind) {
+        val bars = WindowCompat.getInsetsController(window, view)
+        val before = bars.isAppearanceLightStatusBars
+        bars.isAppearanceLightStatusBars = isLight
+        bars.isAppearanceLightNavigationBars = isLight
+        onDispose {
+            bars.isAppearanceLightStatusBars = before
+            bars.isAppearanceLightNavigationBars = before
         }
     }
 }

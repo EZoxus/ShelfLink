@@ -5,9 +5,11 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Size
+import app.shelflink.reader.data.BOOK_DETAILS
 import app.shelflink.reader.data.Book
 import app.shelflink.reader.data.BookFormat
 import app.shelflink.reader.data.BookStore
+import app.shelflink.reader.data.cleanTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.readium.r2.shared.publication.Publication
@@ -89,19 +91,47 @@ class BookImporter(
         return ImportResult.Added(book)
     }
 
+    /** Finds the series, and tidies the titles, of books that were added by an older version of the app. */
+    suspend fun updateOldBooks() = withContext(Dispatchers.IO) {
+        for (book in store.load().filter { it.detailsVersion < BOOK_DETAILS }) {
+            val series = if (book.format == BookFormat.EPUB && book.series == null) {
+                (opener.open(store.bookFile(book), book.format) as? OpenResult.Opened)?.publication?.let { publication ->
+                    seriesOf(publication).also { publication.close() }
+                }
+            } else {
+                null
+            }
+            store.update(book.id) {
+                it.copy(
+                    title = cleanTitle(it.title),
+                    series = it.series ?: series?.first,
+                    seriesNumber = it.seriesNumber ?: series?.second,
+                    detailsVersion = BOOK_DETAILS,
+                )
+            }
+        }
+    }
+
+    private fun seriesOf(publication: Publication): Pair<String, Double?>? =
+        publication.metadata.belongsToSeries.firstOrNull { it.name.isNotBlank() }?.let { it.name.trim() to it.position }
+
     private fun Publication.toBook(id: String, format: BookFormat, name: String?, hasCover: Boolean): Book {
         val title = metadata.title?.takeIf { it.isNotBlank() }
+        val series = seriesOf(this)
         return Book(
             id = id,
             // The title inside a PDF is often left over from the program that made it.
             title = when (format) {
                 BookFormat.EPUB -> title ?: name
                 BookFormat.PDF -> name ?: title
-            } ?: id.take(8),
+            }?.let(::cleanTitle) ?: id.take(8),
             author = metadata.authors.joinToString { it.name }.takeIf { it.isNotBlank() },
             format = format,
             hasCover = hasCover,
             language = metadata.languages.firstOrNull(),
+            series = series?.first,
+            seriesNumber = series?.second,
+            detailsVersion = BOOK_DETAILS,
             addedAt = System.currentTimeMillis(),
         )
     }

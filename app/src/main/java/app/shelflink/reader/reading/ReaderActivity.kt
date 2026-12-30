@@ -11,6 +11,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -84,6 +85,10 @@ interface PageActions {
     fun openHit(index: Int)
     fun readAloud()
     fun lookUp(text: String)
+
+    /** Hands words to a dictionary or translation app. */
+    fun openInApp(text: String)
+    fun openWebPage(url: String)
     fun copy(text: String)
     fun share(text: String)
     fun clearSelection()
@@ -479,17 +484,19 @@ class ReaderActivity : AppCompatActivity() {
             }
         }
 
-        override fun lookUp(text: String) {
+        override fun lookUp(text: String) = model.words.start(text, model.book.value?.language)
+
+        override fun openWebPage(url: String) = startActivity(WebActivity.intent(this@ReaderActivity, url, ""))
+
+        override fun openInApp(text: String) {
             val intent = Intent(Intent.ACTION_PROCESS_TEXT)
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
                 .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
             if (packageManager.queryIntentActivities(intent, 0).any { it.activityInfo.packageName != packageName }) {
-                startActivity(Intent.createChooser(intent, getString(R.string.look_up)))
+                startActivity(Intent.createChooser(intent, getString(R.string.open_in_app)))
             } else {
-                // Without a dictionary or translation app, use the free online dictionary.
-                val word = android.net.Uri.encode(text.trim().lowercase())
-                startActivity(WebActivity.intent(this@ReaderActivity, "https://en.wiktionary.org/w/index.php?search=$word", text))
+                Toast.makeText(this@ReaderActivity, R.string.no_app_for_words, Toast.LENGTH_LONG).show()
             }
         }
 
@@ -508,7 +515,7 @@ class ReaderActivity : AppCompatActivity() {
     /** What can be done with selected words in an EPUB. */
     private val selectionMenu = object : ActionMode.Callback {
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-            listOf(R.string.highlight, R.string.add_note, R.string.copy, R.string.look_up, R.string.read_from_here, R.string.share)
+            listOf(R.string.look_up, R.string.highlight, R.string.add_note, R.string.copy, R.string.read_from_here, R.string.share)
                 .forEachIndexed { order, text -> menu.add(Menu.NONE, text, order, text) }
             return true
         }

@@ -10,6 +10,9 @@ data class AppSettings(
     val shelf: ShelfSettings = ShelfSettings(),
     /** Minutes to read each day. Zero means no goal. */
     val dailyGoal: Int = 20,
+    /** The language that was last chosen for a translation. */
+    val translateTo: String? = null,
+    val backup: AutoBackupSettings = AutoBackupSettings(),
 )
 
 @Serializable
@@ -24,7 +27,14 @@ data class ShelfSettings(
     val sort: ShelfSort = ShelfSort.RECENT,
     val reversed: Boolean = false,
     val showContinue: Boolean = true,
+    val background: ShelfBackground = ShelfBackground.AUTOMATIC,
+    /** Shows the books of a series as one stack. */
+    val groupSeries: Boolean = true,
 )
+
+/** What the books stand on. AUTOMATIC is natural wood in a light app and black wood in a dark one. */
+@Serializable
+enum class ShelfBackground { AUTOMATIC, NATURAL, BLACK, PLAIN }
 
 @Serializable
 enum class ShelfLayout { GRID, COVERS, LIST }

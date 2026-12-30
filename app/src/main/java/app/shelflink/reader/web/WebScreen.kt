@@ -48,6 +48,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shelflink.reader.R
 import app.shelflink.reader.books.DownloadItem
+import app.shelflink.reader.books.DownloadProblem
 import app.shelflink.reader.books.DownloadState
 import app.shelflink.reader.browse.DownloadProgress
 import app.shelflink.reader.browse.message
@@ -73,6 +74,9 @@ interface WebActions {
     fun read(bookId: String)
     fun dismissDownload(id: String)
     fun cancelDownload(id: String)
+
+    /** Shows the page that a site sent in place of a book. */
+    fun openDownload(id: String)
 }
 
 @Composable
@@ -202,7 +206,10 @@ private fun DownloadBar(item: DownloadItem, actions: WebActions) {
                         TextButton(onClick = { actions.cancelDownload(item.id) }) { Text(stringResource(R.string.cancel)) }
                     is DownloadState.Done ->
                         TextButton(onClick = { actions.read(state.bookId) }) { Text(stringResource(R.string.read)) }
-                    is DownloadState.Failed -> Unit
+                    is DownloadState.Failed ->
+                        if (item.id.startsWith("http") && (state.problem == DownloadProblem.NOT_A_BOOK || state.problem == DownloadProblem.REFUSED)) {
+                            TextButton(onClick = { actions.openDownload(item.id) }) { Text(stringResource(R.string.open_page)) }
+                        }
                 }
                 if (item.state !is DownloadState.Running) {
                     IconButton(onClick = { actions.dismissDownload(item.id) }) {

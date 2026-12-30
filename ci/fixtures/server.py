@@ -95,6 +95,10 @@ SITE_HOME = f"""<!DOCTYPE html><html><head><title>Corner Bookshop</title>{SITE_S
 <a href="#" id="blob">Made in the page (EPUB)</a>
 <a href="/site/locked">The Locked Novel</a>
 <a href="/site/locked-no-reader">The Sealed Novel</a>
+<a href="/site/voyage/1.epub">Voyage 1 (EPUB)</a>
+<a href="/site/voyage/2.epub">Voyage 2 (EPUB)</a>
+<a href="/site/voyage/3.epub">Voyage 3 (EPUB)</a>
+<a href="/site/checked/book.epub">After a check (EPUB)</a>
 <a href="/site/popup" target="_blank">Open in a new window</a>
 <script>
 document.getElementById('blob').onclick = async e => {{
@@ -211,6 +215,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(locked_ticket(), "application/vnd.adobe.adept+xml", headers=[("Content-Disposition", 'attachment; filename="novel.acsm"')])
         if path == "/site/reader":
             return self.answer(page("Shop Reader", "<p>Chapter 1. This is the website's own reader.</p>"))
+        if path.startswith("/site/voyage/"):
+            number = int(path[-6])
+            title = f"The-{('First', 'Second', 'Third')[number - 1]}-Voyage"
+            return self.answer(alice_epub(title, "The Voyages", number), epub, headers=[("Content-Disposition", f'attachment; filename="{title}.epub"')])
+        if path == "/site/checked/book.epub":
+            # Asks whether you're human. After that, it still only gives the file to a real browser,
+            # which always says which language it wants.
+            if "human=yes" not in cookie:
+                return self.answer(page("One moment", """<p>Show that you're human to go on.</p>
+<button onclick="document.cookie='human=yes; path=/site'; location.reload()">I am human</button>"""), status=403)
+            if not self.headers.get("Accept-Language"):
+                return self.answer(page("Refused", ""), status=403)
+            return self.answer(alice_epub("Checked Alice"), epub, headers=[("Content-Disposition", 'attachment; filename="checked.epub"')])
         if path == "/site/popup":
             return self.answer(page("Second window", "<p>Opened in the same place.</p>"))
         return self.answer(page("Not found", ""), status=404)

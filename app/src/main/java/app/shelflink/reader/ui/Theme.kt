@@ -117,6 +117,7 @@ fun ShelfLinkTheme(content: @Composable () -> Unit) {
         AppMode.LIGHT -> false
         AppMode.DARK, AppMode.BLACK -> true
     }
+    WindowBars(isLight = !dark)
     ShelfLinkTheme(settings.accent, dark, black = settings.mode == AppMode.BLACK, content)
 }
 

@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kitaplık -->
+    <string name="add_books">Kitap ekle</string>
+    <string name="shelf_empty_title">Rafın boş</string>
+    <string name="shelf_empty_body">Telefonundan EPUB veya PDF dosyaları ekle ya da Kütüphaneler bölümünde kitap bul.</string>
+    <string name="adding_book">Kitap ekleniyor…</string>
+    <string name="book_added">“%1$s” eklendi</string>
+    <string name="book_already_added">“%1$s” zaten rafında</string>
+    <string name="progress_percent">%%%1$d okundu</string>
+    <string name="not_started">Başlanmadı</string>
+    <string name="remove_title">“%1$s” kaldırılsın mı?</string>
+    <string name="remove_body">ShelfLink’teki kopya, kaldığın yer, vurguların ve notların silinir. Telefonundaki asıl dosya kalır.</string>
+    <string name="remove">Kaldır</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="remove_book_action">Kitabı kaldır</string>
+
+    <!-- Kütüphaneler -->
+    <string name="shelf">Raf</string>
+    <string name="libraries">Kütüphaneler</string>
+    <string name="add_library">Kütüphane ekle</string>
+    <string name="add_library_body">Herhangi bir kütüphanenin veya kitap sitesinin adresini yaz.</string>
+    <string name="library_address">Adres</string>
+    <string name="add">Ekle</string>
+    <string name="finding_catalog">Siteye bakılıyor…</string>
+    <string name="find_invalid">Bu bir web adresine benzemiyor.</string>
+    <string name="find_unreachable">Bu siteye ulaşılamıyor. Adresi ve bağlantını kontrol et.</string>
+
+    <!-- Kütüphanede gezinme -->
+    <string name="search_library">Bu kütüphanede ara</string>
+    <string name="see_all">Tümünü gör</string>
+    <string name="nothing_here">Burada bir şey bulunamadı.</string>
+    <string name="try_again">Yeniden dene</string>
+    <string name="load_more_failed">Devamı yüklenemedi. Yeniden dene</string>
+    <string name="page_not_catalog">Kütüphane, ShelfLink’in okuyamadığı bir şey gönderdi.</string>
+    <string name="page_unreachable">Kütüphaneye ulaşılamıyor. Bağlantını kontrol et.</string>
+    <string name="download_format">%1$s indir</string>
+    <string name="downloading">İndiriliyor…</string>
+    <string name="on_your_shelf">Rafında</string>
+    <string name="read_now">Şimdi oku</string>
+    <string name="open_web_page">Sitede aç</string>
+    <string name="no_download">Kütüphane bu kitabı EPUB veya PDF olarak sunmuyor.</string>
+    <string name="no_download_but_page">İndirilecek EPUB veya PDF yok ama bu kitabı kütüphanenin sitesinde açabilirsin.</string>
+    <string name="download_failed">İndirme tamamlanmadı. Bağlantını kontrol edip yeniden dene.</string>
+    <string name="download_not_a_book">Site, kitap yerine bir web sayfası gönderdi. Önce orada oturum açman ya da insan olduğunu göstermen gerekebilir.</string>
+
+    <!-- Birçok yerde kullanılanlar -->
+    <string name="save">Kaydet</string>
+    <string name="delete">Sil</string>
+    <string name="done">Bitti</string>
+    <string name="ok">Tamam</string>
+    <string name="undo">Geri al</string>
+    <string name="not_now">Şimdi değil</string>
+    <string name="dismiss">Kapat</string>
+    <string name="name">Ad</string>
+    <string name="rename">Yeniden adlandır</string>
+    <string name="create">Oluştur</string>
+    <string name="clear">Temizle</string>
+    <string name="read">Oku</string>
+    <string name="more_options">Diğer seçenekler</string>
+    <string name="minutes">%1$d dk</string>
+    <string name="hours_minutes">%1$d sa %2$d dk</string>
+
+    <!-- Raf: kitapları bulma, düzenleme ve değiştirme -->
+    <string name="find_books">İnternette kitap bul</string>
+    <string name="add_from_phone">Telefondan ekle</string>
+    <string name="search_shelf">Rafında ara</string>
+    <string name="close_search">Aramayı kapat</string>
+    <string name="shelf_options">Görünüm ve sıralama</string>
+    <string name="continue_reading">Okumaya devam et</string>
+    <string name="finished">Bitti</string>
+    <string name="favourite">Favori</string>
+    <string name="book_options">Kitap seçenekleri</string>
+    <string name="no_matching_books">Burada henüz kitap yok.</string>
+    <string name="collection_empty">Bu koleksiyon boş. Eklemek için rafındaki bir kitaba basılı tut.</string>
+    <string name="filter_all">Tümü</string>
+    <string name="filter_reading">Okunan</string>
+    <string name="filter_unread">Okunmamış</string>
+    <string name="filter_finished">Biten</string>
+    <string name="filter_favourites">Favoriler</string>
+    <string name="layout">Görünüm</string>
+    <string name="layout_grid">Izgara</string>
+    <string name="layout_covers">Büyük kapaklar</string>
+    <string name="layout_list">Liste</string>
+    <string name="sort_by">Sıralama</string>
+    <string name="sort_recent">Son okunan</string>
+    <string name="sort_added">Eklenme tarihi</string>
+    <string name="sort_title">Kitap adı</string>
+    <string name="sort_author">Yazar</string>
+    <string name="sort_progress">İlerleme</string>
+    <string name="reverse_order">Ters sırala</string>
+    <string name="show_continue">Okuduğun kitabı en üstte göster</string>
+    <string name="shelf_background">Kitaplık</string>
+    <string name="background_automatic">Otomatik</string>
+    <string name="background_automatic_detail">Uygulama açık renkteyken doğal ahşap, koyu renkteyken siyah ahşap</string>
+    <string name="background_natural">Doğal ahşap</string>
+    <string name="background_black">Siyah ahşap</string>
+    <string name="background_plain">Sade</string>
+    <string name="group_series">Bir serinin kitaplarını bir arada tut</string>
+    <string name="series">Seri</string>
+    <string name="series_number">No.</string>
+    <string name="series_place">%1$s. kitap</string>
+    <plurals name="books_in_series">
+        <item quantity="one">%1$d kitap</item>
+        <item quantity="other">%1$d kitap</item>
+    </plurals>
+    <string name="add_favourite">Favorilere ekle</string>
+    <string name="remove_favourite">Favorilerden çıkar</string>
+    <string name="mark_finished">Bitti olarak işaretle</string>
+    <string name="mark_unfinished">Bitmedi olarak işaretle</string>
+    <string name="edit_details">Bilgileri düzenle</string>
+    <string name="book_title">Kitap adı</string>
+    <string name="author">Yazar</string>
+    <string name="share_book">Kitap dosyasını paylaş</string>
+    <string name="share_notes">Vurguları ve notları paylaş</string>
+    <plurals name="note_count">
+        <item quantity="one">%1$d not</item>
+        <item quantity="other">%1$d not</item>
+    </plurals>
+    <string name="open_book_page">Geldiği sayfayı aç</string>
+    <string name="start_over">Baştan başla</string>
+    <string name="start_over_title">Bu kitaba baştan başlansın mı?</string>
+    <string name="start_over_body">Kitabın başına dönersin. Yer imlerin, vurguların ve notların kalır.</string>
+    <string name="time_read">Okuma süresi: %1$s</string>
+    <string name="collections">Koleksiyonlar</string>
+    <string name="new_collection">Yeni koleksiyon</string>
+    <string name="rename_collection">Koleksiyonu yeniden adlandır</string>
+    <string name="delete_collection">Koleksiyonu sil</string>
+    <string name="delete_collection_title">“%1$s” silinsin mi?</string>
+    <string name="delete_collection_body">İçindeki kitaplar rafında kalır.</string>
+
+    <!-- Okuma istatistikleri -->
+    <string name="reading_tab">Okuma</string>
+    <string name="your_reading">Okumaların</string>
+    <string name="daily_goal">Günlük hedef</string>
+    <string name="no_goal">Hedef yok</string>
+    <string name="today">Bugün</string>
+    <string name="of_goal">Hedef: %1$d dk</string>
+    <plurals name="streak">
+        <item quantity="one">Üst üste %1$d gün</item>
+        <item quantity="other">Üst üste %1$d gün</item>
+    </plurals>
+    <string name="last_seven_days">Son yedi gün</string>
+    <string name="read_in_all">toplam okuma</string>
+    <plurals name="books_finished">
+        <item quantity="one">biten kitap</item>
+        <item quantity="other">biten kitap</item>
+    </plurals>
+    <string name="most_read">En çok okunanlar</string>
+    <string name="stats_private">Okuma geçmişin bu telefonda kalır.</string>
+
+    <!-- Ayarlar -->
+    <string name="settings">Ayarlar</string>
+    <string name="app_theme">Uygulama teması</string>
+    <string name="mode_system">Telefonla aynı</string>
+    <string name="mode_light">Açık</string>
+    <string name="mode_dark">Koyu</string>
+    <string name="mode_black">Siyah</string>
+    <string name="accent_colour">Renk</string>
+    <string name="accent_forest">Orman</string>
+    <string name="accent_ocean">Okyanus</string>
+    <string name="accent_plum">Erik</string>
+    <string name="accent_ember">Kor</string>
+    <string name="accent_graphite">Grafit</string>
+    <string name="accent_phone">Duvar kâğıdından</string>
+    <string name="your_data">Verilerin</string>
+    <string name="language">Dil</string>
+    <string name="auto_backup">Otomatik yedekleme</string>
+    <string name="auto_backup_off">Bir klasör seç, ShelfLink orada bir yedek tutsun</string>
+    <string name="auto_backup_waiting">İlk yedek hazırlanıyor</string>
+    <string name="auto_backup_last">Son kayıt: %1$s</string>
+    <string name="auto_backup_failed">Son yedekleme olmadı. Klasörü ve boş alanını kontrol et.</string>
+    <string name="auto_backup_about">ShelfLink’i açtığında, değişen bir şey varsa kaydedilir. En yeni iki yedek tutulur, daha eskileri silinir.</string>
+    <string name="every_day">Her gün</string>
+    <string name="every_week">Her hafta</string>
+    <string name="every_month">Her ay</string>
+    <string name="back_up_now">Şimdi yedekle</string>
+    <string name="other_folder">Başka klasör seç</string>
+    <string name="turn_off">Kapat</string>
+    <string name="save_backup">Yedek kaydet</string>
+    <string name="save_backup_detail">Kitaplar, kaldığın yerler, notlar, koleksiyonlar ve kütüphaneler tek dosyada</string>
+    <string name="restore_backup">Yedeği geri yükle</string>
+    <string name="restore_backup_detail">Eksikleri ekler, buradakilere dokunmaz</string>
+    <string name="backup_saved">Yedek kaydedildi</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Yedek geri yüklendi. %1$d kitap eklendi.</item>
+        <item quantity="other">Yedek geri yüklendi. %1$d kitap eklendi.</item>
+    </plurals>
+    <string name="backup_failed">Olmadı. Dosyayı ve boş alanını kontrol et.</string>
+    <string name="clear_library_data">Site verilerini temizle</string>
+    <string name="clear_library_data_detail">Kayıtlı sayfalar, kapaklar ve sitelerdeki oturumlar</string>
+    <string name="clear_library_data_body">Kütüphane sitelerindeki oturumların kapanır. Kitapların ve kütüphanelerin kalır.</string>
+    <string name="library_data_cleared">Site verileri temizlendi</string>
+    <string name="about">Hakkında</string>
+    <string name="source_code">GitHub’da ShelfLink</string>
+    <string name="about_detail">Sürüm %1$s · özgür ve açık kaynaklı</string>
+    <string name="licences">Lisanslar</string>
+
+    <!-- Kütüphaneler -->
+    <string name="search_all">Tüm kütüphanelerde ara</string>
+    <string name="library_did_not_answer">Bu kütüphane yanıt vermedi.</string>
+    <string name="more_libraries">Diğer ücretsiz kütüphaneler</string>
+    <string name="add_named">Ekle: %1$s</string>
+    <string name="options_for">Seçenekler: %1$s</string>
+    <string name="library_removed">“%1$s” kaldırıldı</string>
+    <string name="rename_library">Kütüphaneyi yeniden adlandır</string>
+    <string name="move_up">Yukarı taşı</string>
+    <string name="move_down">Aşağı taşı</string>
+    <string name="open_website">Siteyi aç</string>
+    <string name="saved_copy">Çevrimdışısın. Bu, kayıtlı bir kopya.</string>
+    <string name="offline_title">Bu sayfa yüklenemiyor</string>
+    <string name="problem_title">Bir sorun var</string>
+    <string name="download_refused">Site indirmeyi reddetti. Önce orada oturum açman ya da insan olduğunu göstermen gerekebilir.</string>
+    <string name="read_on_website">Sitede oku</string>
+    <string name="sign_in">Oturum aç</string>
+    <string name="sign_out">Oturumu kapat</string>
+    <string name="sign_in_title">Bu kütüphane oturum açmanı istiyor</string>
+    <string name="sign_in_body">%1$s hesabını kullan. Parolan bu telefonda şifreli olarak saklanır.</string>
+    <string name="sign_in_refused">%1$s bu adı ve parolayı kabul etmedi.</string>
+    <string name="use_website">Bunun yerine siteyi kullan</string>
+    <string name="user_name">Kullanıcı adı</string>
+    <string name="password">Parola</string>
+
+    <!-- Uygulama içi tarayıcı -->
+    <string name="open_page">Sayfayı aç</string>
+    <string name="close_website">Siteyi kapat</string>
+    <string name="reload">Yenile</string>
+    <string name="go_forward">İleri</string>
+    <string name="go_home">Kütüphanenin ana sayfası</string>
+    <string name="add_page_to_libraries">Bu sayfayı Kütüphaneler’e ekle</string>
+    <string name="page_added">Kütüphaneler’e eklendi</string>
+    <string name="desktop_site">Masaüstü sitesi</string>
+    <string name="share_link">Bağlantıyı paylaş</string>
+    <string name="open_outside">Başka tarayıcıda aç</string>
+    <string name="no_app_for_link">Bu telefondaki hiçbir uygulama bunu açamıyor.</string>
+    <string name="website_unreachable">%1$s adresine ulaşılamıyor. Bağlantını kontrol et.</string>
+    <string name="website_not_secure">%1$s ile bağlantı güvenli olmadığı için ShelfLink bağlantıyı durdurdu.</string>
+    <string name="website_sign_in">%1$s kullanıcı adı ve parola istiyor.</string>
+    <string name="already_on_shelf">Zaten rafında</string>
+    <string name="locked_title">Bu kitap kilitli</string>
+    <string name="locked_has_reader">Dosyası yalnızca satıcının kendi uygulamasında açılır. Bu sitenin web okuyucusu da var, kitabı burada okuyabilirsin.</string>
+    <string name="locked_no_reader">Dosyası yalnızca satıcının kendi uygulamasında açılır ve ShelfLink bu sayfada bir web okuyucusu bulamadı. Sitenin başka bir yerinde varsa orada aç.</string>
+    <string name="open_site_reader">Web okuyucusunu aç</string>
+
+    <!-- Kitap ekleme ve açma sorunları -->
+    <string name="error_locked">Bu kitap satıcısı veya kütüphanesi tarafından kilitlenmiş, bu yüzden ShelfLink dosyayı açamıyor.</string>
+    <string name="error_unsupported">Bu dosya bir EPUB veya PDF kitap değil.</string>
+    <string name="error_unreadable">Bu kitap okunamadı. Dosya bozuk olabilir ya da parola istiyor olabilir.</string>
+    <string name="error_missing">Bu kitabın dosyası yok. Rafından kaldırıp yeniden ekle.</string>
+    <string name="error_storage">Kitap kaydedilemedi. Telefonunda boş alan olduğundan emin ol.</string>
+
+    <!-- Okuyucu -->
+    <string name="back">Geri</string>
+    <string name="contents">İçindekiler</string>
+    <string name="bookmarks">Yer imleri</string>
+    <string name="notes">Notlar</string>
+    <string name="display">Görünüm</string>
+    <string name="add_bookmark">Yer imi ekle</string>
+    <string name="remove_bookmark">Yer imini kaldır</string>
+    <string name="no_contents">Bu kitapta içindekiler tablosu yok.</string>
+    <string name="no_bookmarks">Henüz yer imi yok. Bir sayfayı işaretlemek için üstteki şeride dokun.</string>
+    <string name="no_notes">Henüz vurgu veya not yok. Başlamak için bir kelimeye basılı tut.</string>
+    <string name="percent">%%%1$d</string>
+    <string name="page_of">Sayfa %1$d / %2$d</string>
+    <string name="page_number">Sayfa %1$d</string>
+    <string name="time_left">%1$s kaldı</string>
+    <plurals name="pages_left_in_chapter">
+        <item quantity="one">Bölümde %1$d sayfa kaldı</item>
+        <item quantity="other">Bölümde %1$d sayfa kaldı</item>
+    </plurals>
+    <string name="last_page_in_chapter">Bölümün son sayfası</string>
+    <string name="previous_chapter">Önceki bölüm</string>
+    <string name="next_chapter">Sonraki bölüm</string>
+    <string name="place_in_book">Kitaptaki yer</string>
+    <string name="go_to_page">Sayfaya git</string>
+    <string name="go">Git</string>
+    <string name="back_to_place">Geri dön: %1$s</string>
+
+    <!-- Okuyucu: vurgular ve notlar -->
+    <string name="highlight">Vurgula</string>
+    <string name="add_note">Not</string>
+    <string name="copy">Kopyala</string>
+    <string name="look_up">Sözlük</string>
+    <string name="word_missing">Bu kelime sözlükte yok.</string>
+    <string name="word_offline">Sözlük için internet gerekiyor ve şu anda ulaşılamıyor.</string>
+    <string name="more_in_wiktionary">Devamı özgür sözlük Vikisözlük’te</string>
+    <string name="translate_to">Şu dile çevir</string>
+    <string name="translation_note">Bir dile dokunduğunda bu sözler ücretsiz bir çeviri hizmeti olan MyMemory’ye gönderilir.</string>
+    <string name="translation_source">MyMemory aracılığıyla bilgisayar çevirisi</string>
+    <string name="translation_failed">Olmadı. Bağlantını kontrol edip yeniden dene.</string>
+    <string name="translation_limit">Ücretsiz çeviri hizmetinin bugünkü sınırına ulaşıldı.</string>
+    <string name="open_in_app">Başka uygulamada aç</string>
+    <string name="no_app_for_words">Bu telefonda bunun için bir sözlük veya çeviri uygulaması yok.</string>
+    <string name="share">Paylaş</string>
+    <string name="read_from_here">Buradan sesli oku</string>
+    <string name="your_note">Notun</string>
+    <string name="note_on_page">Bu sayfaya not ekle</string>
+    <string name="page_note">Sayfa notu</string>
+    <string name="underline">Altını çiz</string>
+    <string name="colour_yellow">Sarı</string>
+    <string name="colour_green">Yeşil</string>
+    <string name="colour_blue">Mavi</string>
+    <string name="colour_pink">Pembe</string>
+    <string name="colour_purple">Mor</string>
+    <string name="footnote">Dipnot</string>
+    <string name="open_footnote">Dipnota git</string>
+
+    <!-- Okuyucu: arama -->
+    <string name="search_book">Bu kitapta ara</string>
+    <plurals name="hits">
+        <item quantity="one">%1$d sonuç</item>
+        <item quantity="other">%1$d sonuç</item>
+    </plurals>
+    <string name="no_hits">“%1$s” bu kitapta geçmiyor.</string>
+    <string name="no_text_in_pdf">Bu PDF yalnızca sayfa resimlerinden oluşuyor, içinde aranacak kelime yok.</string>
+    <string name="hit_of">%1$d / %2$d</string>
+    <string name="previous_hit">Önceki sonuç</string>
+    <string name="next_hit">Sonraki sonuç</string>
+
+    <!-- Okuyucu: sayfanın görünümü -->
+    <string name="theme">Tema</string>
+    <string name="text_settings">Metin</string>
+    <string name="page_settings">Sayfa</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_paper">Kâğıt</string>
+    <string name="theme_sepia">Sepya</string>
+    <string name="theme_sage">Adaçayı</string>
+    <string name="theme_dusk">Alacakaranlık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_black">Siyah</string>
+    <string name="follow_phone">Telefonun koyu moduyla değiştir</string>
+    <string name="in_dark_mode">Koyu modda</string>
+    <string name="phone_brightness">Telefonun parlaklığını kullan</string>
+    <string name="brightness">Parlaklık</string>
+    <string name="dim_images">Koyu temalarda resimleri karart</string>
+    <string name="theme_on_pdf">PDF sayfalarında tema renklerini kullan</string>
+    <string name="text_size">Yazı boyutu</string>
+    <string name="smaller_text">Daha küçük yazı</string>
+    <string name="larger_text">Daha büyük yazı</string>
+    <string name="font">Yazı tipi</string>
+    <string name="font_book">Kitabın kendi yazı tipi</string>
+    <string name="font_serif">Tırnaklı</string>
+    <string name="font_sans">Tırnaksız</string>
+    <string name="font_mono">Daktilo</string>
+    <string name="bold_text">Daha kalın yazı</string>
+    <string name="spacing">Aralıklar</string>
+    <string name="line_spacing">Satırlar</string>
+    <string name="paragraph_spacing">Paragraflar</string>
+    <string name="letter_spacing">Harfler</string>
+    <string name="word_spacing">Kelimeler</string>
+    <string name="as_in_book">Kitaptaki gibi</string>
+    <string name="less">%1$s: daha az</string>
+    <string name="more">%1$s: daha çok</string>
+    <string name="alignment">Hizalama</string>
+    <string name="align_left">Sola</string>
+    <string name="align_justify">İki yana</string>
+    <string name="hyphens">Uzun kelimeleri satır sonunda böl</string>
+    <string name="reset_text">Metin ayarlarını sıfırla</string>
+    <string name="moving">Kitapta ilerleme</string>
+    <string name="turn_pages">Sayfa çevir</string>
+    <string name="scroll">Kaydır</string>
+    <string name="scroll_down">Aşağı kaydır</string>
+    <string name="scroll_across">Yana kaydır</string>
+    <string name="page_size">Sayfa boyutu</string>
+    <string name="fit_width">Tam genişlik</string>
+    <string name="fit_page">Tüm sayfa</string>
+    <string name="margins">Kenar boşlukları</string>
+    <string name="columns">Sütunlar</string>
+    <string name="columns_auto">Otomatik</string>
+    <string name="columns_one">Bir</string>
+    <string name="columns_two">İki</string>
+    <string name="animate_pages">Sayfa çevirirken kaydır</string>
+    <string name="tap_to_turn">Kenarlara dokunarak sayfa çevir</string>
+    <string name="volume_keys">Ses tuşlarıyla sayfa çevir</string>
+    <string name="keep_screen_on">Ekranı açık tut</string>
+    <string name="show_status">Sayfanın altında saati ve ilerlemeyi göster</string>
+
+    <!-- Sesli okuma -->
+    <string name="read_aloud">Sesli oku</string>
+    <string name="play">Oynat</string>
+    <string name="pause">Duraklat</string>
+    <string name="previous_sentence">Önceki cümle</string>
+    <string name="next_sentence">Sonraki cümle</string>
+    <string name="stop_reading">Sesli okumayı durdur</string>
+    <string name="voice_settings">Ses ve uyku zamanlayıcısı</string>
+    <string name="speed">Hız</string>
+    <string name="pitch">Ses perdesi</string>
+    <string name="times">%1$s×</string>
+    <string name="sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="off">Kapalı</string>
+    <string name="stops_at">Durma saati: %1$s</string>
+    <string name="voice">Ses</string>
+    <string name="voice_default">Telefonun kendi sesi</string>
+    <string name="voice_online">İnternet gerekir</string>
+    <string name="phone_voices">Telefonun ses ayarları</string>
+    <string name="speech_no_engine">Bu telefonda yüklü bir ses yok. Google Konuşma Hizmetleri gibi bir uygulama yükleyip yeniden dene.</string>
+    <string name="speech_no_voice">Bu telefonda kitabın dili için ses yok. Telefonun ses ayarlarından ekleyebilirsin.</string>
+    <string name="speech_no_text">Burada sesli okunacak kelime yok. Kitap yalnızca sayfa resimlerinden oluşuyor olabilir.</string>
+    <string name="speech_failed">Telefonun sesi çalışmayı durdurdu. Yeniden dene ya da başka bir ses seç.</string>
+</resources>

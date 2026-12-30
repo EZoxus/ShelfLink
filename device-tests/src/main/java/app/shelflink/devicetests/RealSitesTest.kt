@@ -49,6 +49,35 @@ class RealSitesTest {
         caught("standard-book")
     }
 
+    /** Looks a word up in the real dictionary, and has it translated. Needs the book of the test before. */
+    @Test
+    fun e_dictionaryAndTranslation() {
+        phone.forgetEverything()
+        phone.openApp()
+        phone.tap("Libraries")
+        phone.tap("Add library")
+        phone.type("${Phone.SITE}/site")
+        phone.confirm("Add")
+        phone.tapOnPage("Download Alice (EPUB)")
+        phone.see("On your shelf")
+        phone.tap("Read")
+        phone.showControls()
+        phone.hideControls()
+        Thread.sleep(1500)
+        phone.device.swipe(540, 1000, 540, 1000, 220)
+        phone.see("Look up")
+        phone.picture("look-up-menu")
+        phone.tap("Look up")
+        phone.see(By.textContains("Wiktionary"), 30)
+        Thread.sleep(700)
+        phone.picture("look-up-found")
+        phone.scrollDown()
+        phone.tap("Türkçe")
+        phone.see(By.textContains("through MyMemory"), 30)
+        Thread.sleep(700)
+        phone.picture("look-up-translated")
+    }
+
     @Test
     fun c_globalGrey() = add("globalgreyebooks.com", "globalgrey")
 

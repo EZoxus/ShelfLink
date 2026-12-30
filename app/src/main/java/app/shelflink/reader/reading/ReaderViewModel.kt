@@ -19,6 +19,7 @@ import app.shelflink.reader.speech.EpubSpeechSource
 import app.shelflink.reader.speech.PdfSpeechSource
 import app.shelflink.reader.speech.SpeechBook
 import app.shelflink.reader.speech.SpeechStatus
+import app.shelflink.reader.words.LookUpModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -121,6 +122,9 @@ class ReaderViewModel(
 
     val notes: StateFlow<List<Note>> = flow { emitAll(app.notes.notes(bookId)) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The dictionary and the translator, for words in this book. */
+    val words = LookUpModel(viewModelScope, app.dictionary, app.translator, app.settings)
 
     /** The text inside a PDF. Null for an EPUB. */
     var pdfText: PdfText? = null

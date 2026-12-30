@@ -94,7 +94,7 @@ class BrowserTest {
     fun e_membersOnlyFileWorksAfterSigningIn() {
         openSite()
         phone.tapOnPage("Members' copy (EPUB)")
-        phone.seeContaining("sign in on the website")
+        phone.seeContaining("not a book")
         phone.picture("browser-needs-sign-in")
         closeDownload()
         phone.tapOnPage("Sign in")
@@ -160,6 +160,16 @@ class BrowserTest {
         phone.tap("Libraries")
         phone.tap(By.text("10.0.2.2:8099"))
         phone.seeContaining("Author 1")
+    }
+
+    @Test
+    fun j_downloadIsCaughtAfterAHumanCheck() {
+        openSite()
+        phone.tapOnPage("After a check (EPUB)")
+        phone.tapOnPage("I am human")
+        phone.see("On your shelf")
+        phone.picture("browser-after-check")
+        closeDownload()
     }
 
     private fun signIn() = phone.tap(By.text("Sign in"))

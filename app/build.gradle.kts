@@ -16,7 +16,7 @@ android {
         targetSdk = 37
         // Every GitHub build gets a higher number, so it installs over the previous one.
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "0.3.0"
+        versionName = "0.4.0"
     }
 
     signingConfigs {

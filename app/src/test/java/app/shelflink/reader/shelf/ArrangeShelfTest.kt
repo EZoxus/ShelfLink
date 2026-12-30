@@ -44,4 +44,32 @@ class ArrangeShelfTest {
         assertEquals(listOf("time"), ids(words = " wells"))
         assertEquals(listOf("alice"), ids(words = "ALI"))
     }
+
+    private fun part(id: String, title: String, series: String?, number: Double?, finished: Boolean = false) = Book(
+        id, title, "A. Writer", BookFormat.EPUB, addedAt = 1, series = series, seriesNumber = number, finishedAt = if (finished) 5 else null,
+    )
+
+    private val saga = listOf(
+        part("three", "Winter", "The Saga", 3.0),
+        part("other", "Alone", "Only One Here", 1.0),
+        part("one", "Spring", "the saga ", 1.0, finished = true),
+        part("extra", "Aside", "The Saga", null),
+        part("two", "Autumn", "The Saga", 2.0),
+    )
+
+    @Test
+    fun `the books of a series stand together in their order`() {
+        val shelf = stackSeries(saga)
+        assertEquals(listOf(listOf("one", "two", "three", "extra"), listOf("other")), shelf.map { stack -> stack.books.map { it.id } })
+        assertEquals("the next one to read is on top", "two", shelf[0].book.id)
+        assertEquals(listOf(true, false), shelf.map { it.isStack })
+    }
+
+    @Test
+    fun `an open series keeps its order however the shelf is sorted`() {
+        val settings = ShelfSettings(sort = ShelfSort.TITLE, reversed = true)
+        val shown = arrangeShelf(saga, emptyList(), ShelfFilter.InSeries("The Saga"), "", settings)
+        assertEquals(listOf("one", "two", "three", "extra"), shown.map { it.id })
+        assertEquals(4, arrangeShelf(saga, emptyList(), ShelfFilter.All, "saga", settings).size)
+    }
 }

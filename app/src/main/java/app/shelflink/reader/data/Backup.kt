@@ -39,20 +39,27 @@ class Backup(
         coerceInputValues = true
     }
 
-    suspend fun save(output: OutputStream) {
+    /** Changes when there is something new to save. */
+    suspend fun contents(): Int = json.encodeToString(BackupIndex.serializer(), index()).hashCode()
+
+    private suspend fun index(): BackupIndex {
         val all = books.load()
-        val index = BackupIndex(
+        return BackupIndex(
             books = all,
             notes = all.associate { it.id to notes.notes(it.id).value }.filterValues { it.isNotEmpty() },
             collections = collections.load(),
             log = log.load(),
             libraries = libraries.load(),
         )
+    }
+
+    suspend fun save(output: OutputStream) {
+        val index = index()
         withContext(Dispatchers.IO) {
             ZipOutputStream(output.buffered()).use { zip ->
                 zip.putNextEntry(ZipEntry(INDEX))
                 zip.write(json.encodeToString(BackupIndex.serializer(), index).toByteArray())
-                for (book in all) {
+                for (book in index.books) {
                     for (file in listOf(books.bookFile(book), books.coverFile(book))) {
                         if (!file.exists()) continue
                         zip.putNextEntry(ZipEntry(file.name))

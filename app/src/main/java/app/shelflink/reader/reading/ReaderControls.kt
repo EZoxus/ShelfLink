@@ -80,6 +80,7 @@ import app.shelflink.reader.ui.Message
 import app.shelflink.reader.ui.SheetBars
 import app.shelflink.reader.ui.TypingDialog
 import app.shelflink.reader.ui.readingTime
+import app.shelflink.reader.words.WordSheet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -227,6 +228,16 @@ private fun ReadyControls(
     }
     page.footnote?.let { footnote ->
         FootnoteSheet(footnote, actions, onClose = { onChange(page.copy(footnote = null)) })
+    }
+    val lookUp by model.words.state.collectAsStateWithLifecycle()
+    lookUp?.let { found ->
+        WordSheet(
+            found,
+            onTranslate = model.words::translate,
+            onOpenPage = actions::openWebPage,
+            onOpenInApp = { actions.openInApp(found.text) },
+            onClose = model.words::close,
+        )
     }
     SpeechProblemDialog(model)
 }
@@ -441,13 +452,13 @@ private fun ReturnButton(model: ReaderViewModel, ready: ReaderState.Ready, chapt
 private fun SelectionBar(selection: PdfSelection, actions: PageActions, onHighlight: () -> Unit, onNote: () -> Unit) {
     FloatingBar {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
+            TextButton(onClick = { actions.lookUp(selection.text) }) { Text(stringResource(R.string.look_up)) }
             TextButton(onClick = onHighlight) { Text(stringResource(R.string.highlight)) }
             TextButton(onClick = onNote) { Text(stringResource(R.string.add_note)) }
             TextButton(onClick = {
                 actions.copy(selection.text)
                 actions.clearSelection()
             }) { Text(stringResource(R.string.copy)) }
-            TextButton(onClick = { actions.lookUp(selection.text) }) { Text(stringResource(R.string.look_up)) }
             TextButton(onClick = { actions.share(selection.text) }) { Text(stringResource(R.string.share)) }
         }
     }

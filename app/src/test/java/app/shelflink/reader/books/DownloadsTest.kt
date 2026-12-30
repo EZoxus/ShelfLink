@@ -7,6 +7,8 @@ import app.shelflink.reader.catalog.HttpStatusException
 import app.shelflink.reader.data.Book
 import app.shelflink.reader.data.BookFormat
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -107,6 +109,32 @@ class DownloadsTest {
         assertEquals(DownloadState.Done("id", wasOnShelf = true), downloads.items.value.single().state)
         downloads.dismiss("1")
         assertTrue(downloads.items.value.isEmpty())
+    }
+
+    private suspend fun fetched(answer: () -> String, throughPage: suspend (File) -> Unit): String {
+        val http = object : Http by NoHttp {
+            override suspend fun download(request: DownloadRequest, target: File, onProgress: (Float?) -> Unit) = target.writeText(answer())
+        }
+        val file = folder.newFile()
+        Downloads(CoroutineScope(Job()), http, folder.root) { _, _, _ -> error("Not used") }
+            .fetch(DownloadRequest("https://shop.example/book"), file, throughPage) { }
+        return file.readText()
+    }
+
+    @Test
+    fun `a file that only the browser gets is fetched through the page`() = runTest {
+        val book: suspend (File) -> Unit = { it.writeText("the book") }
+        assertEquals("the book", fetched({ throw HttpStatusException(403) }, book))
+        assertEquals("the book", fetched({ "\n<!DOCTYPE html><title>Are you human?" }, book))
+        assertEquals("nothing more is asked after a real file", "PK", fetched({ "PK" }) { error("Not needed") })
+    }
+
+    @Test
+    fun `the first answer counts if the page can't get the file either`() = runTest {
+        val nothing: suspend (File) -> Unit = { throw IOException() }
+        assertEquals("<html>Sign in", fetched({ "<html>Sign in" }, nothing))
+        val problem = runCatching { fetched({ throw HttpStatusException(403) }, nothing) }.exceptionOrNull()
+        assertEquals(403, (problem as HttpStatusException).status)
     }
 
     private object NoHttp : Http {

@@ -24,7 +24,7 @@ class KeepingTest {
 
     private fun options(title: String) {
         phone.see(By.textContains(title)).longClick()
-        phone.see("Edit title and author")
+        phone.see("Edit details")
     }
 
     /** Something in Android's own file picker. */
@@ -36,7 +36,7 @@ class KeepingTest {
         phone.shell("settings put system font_scale 1.0")
         restart()
         options("manual")
-        phone.tap("Edit title and author")
+        phone.tap("Edit details")
         phone.see("Save")
         phone.typeInto(0, "The Handbook")
         phone.typeInto(1, "Ann Author")
@@ -86,20 +86,22 @@ class KeepingTest {
     fun d_backupAndRestore() {
         restart()
         phone.tapIcon("Settings")
+        phone.scrollTo("Save a backup")
         phone.tap("Save a backup")
         phone.tap(picker("(?i)save"))
-        phone.see("App theme")
+        phone.see("Restore a backup")
         Thread.sleep(5000)
 
         phone.forgetEverything()
         phone.openApp()
         phone.see("Your shelf is empty")
         phone.tapIcon("Settings")
+        phone.scrollTo("Restore a backup")
         phone.tap("Restore a backup")
         Thread.sleep(2000)
         phone.picture("restore-picker")
         phone.tap(picker("ShelfLink.*"))
-        phone.see("App theme")
+        phone.see("Restore a backup")
         Thread.sleep(5000)
         phone.device.pressBack()
 

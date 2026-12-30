@@ -42,6 +42,7 @@ import app.shelflink.reader.ui.ShelfLinkTheme
 import app.shelflink.reader.ui.shareFile
 import app.shelflink.reader.ui.shareText
 import app.shelflink.reader.web.WebActivity
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -54,7 +55,14 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // When Android restores the screen, the file was already handled the first time.
-        if (savedInstanceState == null) importFrom(intent)
+        if (savedInstanceState == null) {
+            importFrom(intent)
+            app.scope.launch {
+                // Later, so that opening the app is as fast as ever.
+                delay(8_000)
+                app.autoBackup.saveIfDue()
+            }
+        }
 
         setContent {
             ShelfLinkTheme {

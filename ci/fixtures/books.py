@@ -18,7 +18,9 @@ def chapters():
 
 
 @lru_cache
-def alice_epub(title="Alice's Adventures in Wonderland"):
+def alice_epub(title="Alice's Adventures in Wonderland", series=None, number=1):
+    # The way that Calibre writes it, which most files with a series have.
+    about_series = f'<meta name="calibre:series" content="{escape(series)}"/><meta name="calibre:series_index" content="{number}"/>' if series else ""
     out = io.BytesIO()
     items = list(chapters())
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as book:
@@ -32,7 +34,7 @@ def alice_epub(title="Alice's Adventures in Wonderland"):
         book.writestr("book.opf", f"""<?xml version="1.0"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">{escape(title)}</dc:identifier>
-<dc:title>{escape(title)}</dc:title><dc:creator>Lewis Carroll</dc:creator><dc:language>en</dc:language></metadata>
+<dc:title>{escape(title)}</dc:title><dc:creator>Lewis Carroll</dc:creator><dc:language>en</dc:language>{about_series}</metadata>
 <manifest><item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/>{manifest}</manifest>
 <spine>{spine}</spine></package>""")
         toc = "".join(f'<li><a href="{n}.xhtml">{escape(t)}</a></li>' for n, (t, _) in zip(names, items))
