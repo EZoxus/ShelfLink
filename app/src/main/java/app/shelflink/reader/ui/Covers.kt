@@ -38,10 +38,10 @@ private val CLOTHS = listOf(
  * on it where that helps, so a list of books is never a row of empty boxes.
  */
 @Composable
-fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier = Modifier) {
+fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier = Modifier, cloth: Color? = null) {
     var loaded by remember(picture) { mutableStateOf(false) }
     var failed by remember(picture) { mutableStateOf(false) }
-    val cloth = remember(title) { CLOTHS[Math.floorMod(title.hashCode(), CLOTHS.size)] }
+    val background = cloth ?: remember(title) { CLOTHS[Math.floorMod(title.hashCode(), CLOTHS.size)] }
 
     val measurer = rememberTextMeasurer()
     val titleStyle = MaterialTheme.typography.titleLarge.copy(color = Color(0xFFF6EFDF))
@@ -51,7 +51,7 @@ fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier 
         modifier
             .aspectRatio(2f / 3f)
             .clip(RoundedCornerShape(topStart = 2.dp, bottomStart = 2.dp, topEnd = 6.dp, bottomEnd = 6.dp))
-            .background(cloth)
+            .background(background)
             .drawWithCache {
                 val large = size.width > 90.dp.toPx()
                 // Small covers are in lists, next to their title. Writing it here too, for a moment,

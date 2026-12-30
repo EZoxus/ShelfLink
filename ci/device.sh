@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs one part of the device tests in an emulator: device.sh speed|screens|compare. Everything worth looking at ends up in results/.
+# Runs one part of the device tests in an emulator: device.sh upgrade|screens|compare. Everything worth looking at ends up in results/.
 set -uo pipefail
 mkdir -p results
 APP=app.shelflink.reader.test
@@ -23,21 +23,17 @@ run() { # label, test class
 
 adb install -r device-tests.apk
 case "$1" in
-  speed)
+  upgrade)
     adb install -r old.apk
-    run before LibraryTimingTest
     # This only prepares the old app. Google's own updates sometimes close it in a new emulator.
-    earlier=$failed
     for attempt in 1 2 3; do
       failed=0
       run before BeforeUpgradeTest
       [ $failed = 0 ] && break
     done
-    [ $earlier = 0 ] || failed=1
     # Installed over the old version, as an update on a phone.
     adb install -r new.apk || failed=1
     run after AfterUpgradeTest
-    run after LibraryTimingTest
     ;;
   screens)
     adb install -r new.apk || failed=1
@@ -51,10 +47,13 @@ case "$1" in
     # The old code, built in the same way as the new one, so that only the code differs. Taking turns
     # keeps a slow moment of the computer from deciding the result.
     for round in 1 2; do
-      for version in old-optimized new; do
+      for version in old new; do
         adb uninstall "$APP"
         adb install "$version.apk"
+        before=$failed
         run "$version-$round" LibraryTimingTest
+        # Only the new version has to work.
+        [ $version = new ] || failed=$before
       done
     done
     # Real websites can be down, so these never decide the result.

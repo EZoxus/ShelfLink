@@ -2,8 +2,10 @@ package app.shelflink.reader.catalog
 
 import app.shelflink.reader.data.BookFormat
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
@@ -14,6 +16,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CatalogRepositoryTest {
 
     @get:Rule
@@ -152,7 +155,8 @@ class CatalogRepositoryTest {
     fun `a saved page is still there after a restart without a connection`() = runTest {
         val site = FakeHttp(home to HttpResponse(home, 200, sample("gutenberg-home.xml")))
         var time = 0L
-        CatalogRepository(site, backgroundScope, PageCache(folder.root) { time }) { time }.page(home)
+        // Saves at once, because the app doesn't wait for that before it shows a page.
+        CatalogRepository(site, backgroundScope, PageCache(folder.root) { time }, UnconfinedTestDispatcher(testScheduler)) { time }.page(home)
 
         time += 60 * 60_000
         val restarted = CatalogRepository(FakeHttp(), backgroundScope, PageCache(folder.root) { time }) { time }

@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,8 +48,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -68,8 +71,8 @@ import app.shelflink.reader.catalog.Folder
 import app.shelflink.reader.catalog.PageState
 import app.shelflink.reader.catalog.Urls
 import app.shelflink.reader.ui.BookCover
-import app.shelflink.reader.ui.ListPlaceholder
 import app.shelflink.reader.ui.Message
+import app.shelflink.reader.ui.PlaceholderRow
 import app.shelflink.reader.ui.ScreenBar
 
 @Composable
@@ -106,12 +109,6 @@ fun BrowseScreen(
             val shown = stop
             screens.SaveableStateProvider(shown.id) {
                 when (val content = shown.content) {
-                    is Content.Loading ->
-                        if (content.preview != null) {
-                            BookPage(Content.Book(content.preview, Details.LOADING), model, shown, onRead, onOpenWebPage)
-                        } else {
-                            ListPlaceholder()
-                        }
                     is Content.Failed -> Message(
                         title = stringResource(content.title),
                         body = stringResource(content.message),
@@ -129,14 +126,22 @@ fun BrowseScreen(
                         onSignIn = { name, password -> model.signIn(shown, name, password) },
                         onUseWebsite = onUseWebsite.takeIf { website != null },
                     )
-                    is Content.Page -> PageList(
-                        content = content,
-                        onSearch = if (search != null) model::searchFor else null,
-                        onRefresh = { model.refresh(shown) },
-                        onOpenFolder = model::open,
-                        onOpenBook = model::open,
-                        onLoadMore = { model.loadMore(shown) },
-                    )
+                    is Content.Loading, is Content.Page -> {
+                        val preview = (content as? Content.Loading)?.preview
+                        if (preview != null) {
+                            BookPage(Content.Book(preview, Details.LOADING), model, shown, onRead, onOpenWebPage)
+                        } else {
+                            // The same list before and after loading, so the books only have to be filled in.
+                            PageList(
+                                content = content as? Content.Page,
+                                onSearch = if (search != null) model::searchFor else null,
+                                onRefresh = { model.refresh(shown) },
+                                onOpenFolder = model::open,
+                                onOpenBook = model::open,
+                                onLoadMore = { model.loadMore(shown) },
+                            )
+                        }
+                    }
                     is Content.Book -> BookPage(content, model, shown, onRead, onOpenWebPage)
                 }
             }
@@ -198,21 +203,23 @@ private sealed interface Row {
     data class Item(val item: CatalogItem, val section: String?) : Row
 }
 
+/** A page of a library, or grey shapes while [content] is still null. */
 @Composable
 private fun PageList(
-    content: Content.Page,
+    content: Content.Page?,
     onSearch: ((String) -> Unit)?,
     onRefresh: () -> Unit,
     onOpenFolder: (Folder) -> Unit,
     onOpenBook: (CatalogBook) -> Unit,
     onLoadMore: () -> Unit,
 ) {
-    val page = content.page
-    val rows = remember(page.sections) {
-        page.sections.flatMap { section ->
+    val page = content?.page
+    val rows = remember(page?.sections) {
+        page?.sections.orEmpty().flatMap { section ->
             listOfNotNull(section.title?.let(Row::Title)) + section.items.map { Row.Item(it, section.title) }
         }
     }
+    if (rows.isNotEmpty()) SideEffect { android.util.Log.i("ShelfLinkTime", "rows composed") }
     val list = rememberLazyListState()
     // Ask for the next part early enough that the end of the list is rarely seen.
     val nearEnd by remember {
@@ -221,14 +228,17 @@ private fun PageList(
             last >= list.layoutInfo.totalItemsCount - 12
         }
     }
-    LaunchedEffect(nearEnd, page.next, content.state) {
-        if (nearEnd && page.next != null && content.more == More.IDLE) onLoadMore()
+    LaunchedEffect(nearEnd, page?.next, content?.state) {
+        if (page?.next == null || content?.more != More.IDLE) return@LaunchedEffect
+        // Until the new rows have been laid out, the list doesn't know where its end is.
+        withFrameNanos { }
+        if (nearEnd) onLoadMore()
     }
     var pulled by remember { mutableStateOf(false) }
-    LaunchedEffect(content.state) { if (content.state != PageState.REFRESHING) pulled = false }
+    LaunchedEffect(content?.state) { if (content?.state != PageState.REFRESHING) pulled = false }
 
     Column(Modifier.fillMaxSize()) {
-        if (content.state == PageState.OFFLINE) {
+        if (content?.state == PageState.OFFLINE) {
             Text(
                 stringResource(R.string.saved_copy),
                 Modifier.fillMaxWidth().padding(16.dp, 6.dp),
@@ -243,11 +253,20 @@ private fun PageList(
                 onRefresh()
             },
         ) {
-            LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = 24.dp)) {
+            LazyColumn(
+                Modifier.fillMaxSize().drawWithContent {
+                    drawContent()
+                    if (rows.isNotEmpty()) android.util.Log.i("ShelfLinkTime", "rows drawn")
+                },
+                list,
+                contentPadding = PaddingValues(bottom = 24.dp),
+                userScrollEnabled = content != null,
+            ) {
                 if (onSearch != null) {
                     item(contentType = "search") { SearchField(stringResource(R.string.search_library), onSearch = onSearch) }
                 }
-                if (rows.isEmpty()) {
+                if (content == null) items(9, contentType = { "placeholder" }) { PlaceholderRow(it) }
+                if (content != null && rows.isEmpty()) {
                     item {
                         Text(
                             stringResource(R.string.nothing_here),
@@ -274,10 +293,10 @@ private fun PageList(
                         )
                     }
                 }
-                if (page.next != null) {
+                if (page?.next != null) {
                     item(contentType = "more") {
                         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                            if (content.more == More.FAILED) {
+                            if (content?.more == More.FAILED) {
                                 TextButton(onClick = onLoadMore) { Text(stringResource(R.string.load_more_failed)) }
                             } else {
                                 CircularProgressIndicator()

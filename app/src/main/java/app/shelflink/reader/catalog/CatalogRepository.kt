@@ -1,5 +1,6 @@
 package app.shelflink.reader.catalog
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +63,7 @@ class CatalogRepository(
     private val http: Http,
     private val scope: CoroutineScope,
     private val cache: PageCache? = null,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private class Kept(val success: PageResult.Success, val body: Int, val savedAt: Long)
@@ -263,10 +265,10 @@ class CatalogRepository(
         val result = when {
             page != null -> {
                 val success = PageResult.Success(response.url, page)
-                for (address in setOf(url, response.url)) {
-                    synchronized(memory) { memory[address] = Kept(success, body, now()) }
-                    withContext(Dispatchers.IO) { cache?.write(address, response) }
-                }
+                val addresses = setOf(url, response.url)
+                for (address in addresses) synchronized(memory) { memory[address] = Kept(success, body, now()) }
+                // The page can be shown while it's being saved.
+                if (cache != null) scope.launch(io) { addresses.forEach { cache.write(it, response) } }
                 success
             }
             response.status == 401 -> PageResult.NeedsSignIn

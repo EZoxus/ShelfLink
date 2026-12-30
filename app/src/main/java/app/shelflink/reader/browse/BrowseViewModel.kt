@@ -67,6 +67,7 @@ class BrowseViewModel(
         val url: String = checkNotNull(savedState[BrowseActivity.EXTRA_URL])
         val words: String? = savedState[BrowseActivity.EXTRA_WORDS]
         openPage(title, url)
+        app.scope.launch { app.warmCovers() }
         if (words != null) viewModelScope.launch {
             // Opened from a search of all libraries, so go straight on to the results.
             val home = app.catalogs.page(url) as? PageResult.Success
@@ -159,6 +160,7 @@ class BrowseViewModel(
 
     private fun openPage(title: String, url: String, preview: CatalogBook? = null) {
         val id = push(title, url, Content.Loading(preview))
+        android.util.Log.i("ShelfLinkTime", "open $title")
         run(id) { show(id, url, refresh = false) }
     }
 
@@ -212,7 +214,8 @@ class BrowseViewModel(
         jobs[id] = viewModelScope.launch { work() }
     }
 
-    private fun setContent(id: Int, content: Content) = _stops.update { stops ->
-        stops.map { if (it.id == id) it.copy(content = content) else it }
+    private fun setContent(id: Int, content: Content) {
+        android.util.Log.i("ShelfLinkTime", "content ${content::class.simpleName}")
+        _stops.update { stops -> stops.map { if (it.id == id) it.copy(content = content) else it } }
     }
 }

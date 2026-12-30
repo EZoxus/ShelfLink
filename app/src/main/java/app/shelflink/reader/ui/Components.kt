@@ -1,11 +1,5 @@
 package app.shelflink.reader.ui
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +9,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,12 +41,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,32 +68,32 @@ fun ScreenBar(title: String, onBack: () -> Unit, actions: @Composable RowScope.(
     )
 }
 
-/** Grey shapes where a list of books is about to appear. */
+/**
+ * Grey shapes where a list of books is about to appear.
+ *
+ * They're drawn with the same parts as the real rows. Whatever the phone has to prepare for those is
+ * then done while the list is still on its way, and not after it has come.
+ */
 @Composable
 fun ListPlaceholder(modifier: Modifier = Modifier, withCovers: Boolean = true) {
-    val breathing by rememberInfiniteTransition().animateFloat(
-        initialValue = 1f,
-        targetValue = 0.45f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
-    )
+    Column(modifier.fillMaxWidth().clearAndSetSemantics { }) {
+        repeat(9) { PlaceholderRow(it, withCovers) }
+    }
+}
+
+@Composable
+fun PlaceholderRow(index: Int, withCover: Boolean = true) {
     val shape = MaterialTheme.colorScheme.surfaceVariant
-    // Changing the layer's alpha doesn't redraw the shapes, so this costs almost nothing.
-    Column(modifier.fillMaxWidth().graphicsLayer { alpha = breathing }) {
-        repeat(9) { index ->
-            Row(
-                Modifier.fillMaxWidth().padding(16.dp, 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (withCovers) {
-                    Box(Modifier.width(52.dp).aspectRatio(2f / 3f).background(shape, RoundedCornerShape(6.dp)))
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val length = 0.55f + (index * 37 % 40) / 100f
-                    Box(Modifier.fillMaxWidth(length).height(16.dp).background(shape, RoundedCornerShape(4.dp)))
-                    Box(Modifier.fillMaxWidth(length * 0.6f).height(12.dp).background(shape, RoundedCornerShape(4.dp)))
-                }
-            }
+    Row(
+        Modifier.fillMaxWidth().padding(16.dp, 8.dp).clearAndSetSemantics { },
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (withCover) BookCover(null, "", null, Modifier.width(52.dp), cloth = shape)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val length = 0.55f + (index * 37 % 40) / 100f
+            Box(Modifier.fillMaxWidth(length).height(16.dp).background(shape, RoundedCornerShape(4.dp)))
+            Box(Modifier.fillMaxWidth(length * 0.6f).height(12.dp).background(shape, RoundedCornerShape(4.dp)))
         }
     }
 }

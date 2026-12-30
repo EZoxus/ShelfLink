@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
+import kotlinx.coroutines.withContext
 
 class ShelfLinkApp : Application(), SingletonImageLoader.Factory {
 
@@ -107,6 +108,11 @@ class ShelfLinkApp : Application(), SingletonImageLoader.Factory {
             }
             .crossfade(120)
             .build()
+
+    /** Opens the store of covers ahead of time, so the first list of books doesn't have to wait for it. */
+    suspend fun warmCovers() = withContext(Dispatchers.IO) {
+        SingletonImageLoader.get(this@ShelfLinkApp).diskCache?.openSnapshot("none")?.close()
+    }
 
     /** Removes a book with everything that belongs to it. Its reading time stays in the statistics. */
     suspend fun removeBook(id: String) {
