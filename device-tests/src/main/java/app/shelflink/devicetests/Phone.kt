@@ -33,13 +33,16 @@ class Phone {
 
     fun forgetEverything() {
         device.executeShellCommand("pm clear $APP")
+        // Android goes on clearing for a moment, and closes the app if it's opened during that.
+        Thread.sleep(3000)
     }
 
     fun openApp() {
         val context = instrumentation.targetContext
         val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(APP)) { "$APP isn't installed" }
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
-        repeat(15) {
+        repeat(15) { attempt ->
+            if (attempt == 5 || attempt == 10) context.startActivity(intent)
             if (device.wait(Until.hasObject(By.pkg(APP)), 2_000)) return
             // On a busy computer, Android can say this about its own home screen, on top of the app.
             device.findObject(By.textContains("isn't responding"))?.let {

@@ -34,12 +34,13 @@ private val CLOTHS = listOf(
 /**
  * A book's cover. [picture] can be a file or a web address.
  *
- * Until the picture is there, and for books that have none, this draws a plain cloth cover with the
- * title on it, so a list of books is never a row of empty boxes.
+ * Until the picture is there, and for books that have none, this draws a cloth cover, with the title
+ * on it where that helps, so a list of books is never a row of empty boxes.
  */
 @Composable
 fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier = Modifier) {
     var loaded by remember(picture) { mutableStateOf(false) }
+    var failed by remember(picture) { mutableStateOf(false) }
     val cloth = remember(title) { CLOTHS[Math.floorMod(title.hashCode(), CLOTHS.size)] }
 
     val measurer = rememberTextMeasurer()
@@ -53,16 +54,19 @@ fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier 
             .background(cloth)
             .drawWithCache {
                 val large = size.width > 90.dp.toPx()
+                // Small covers are in lists, next to their title. Writing it here too, for a moment,
+                // would only make the list appear later.
+                val isPlain = loaded || !large && picture != null && !failed
                 val margin = size.width * 0.12f
                 val width = (size.width - 2 * margin).toInt().coerceAtLeast(0)
                 // The letters are part of a picture, so they don't follow the phone's text size.
-                val writer = if (!loaded && large && author != null) {
+                val writer = if (!isPlain && large && author != null) {
                     val style = authorStyle.copy(fontSize = 11.dp.toSp(), lineHeight = 14.dp.toSp())
                     measurer.measure(author, style, TextOverflow.Ellipsis, maxLines = 2, constraints = Constraints(maxWidth = width))
                 } else {
                     null
                 }
-                val name = if (loaded) {
+                val name = if (isPlain) {
                     null
                 } else {
                     // Small enough for the longest word, because words shouldn't be split.
@@ -95,6 +99,7 @@ fun BookCover(picture: Any?, title: String, author: String?, modifier: Modifier 
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
                 onSuccess = { loaded = true },
+                onError = { failed = true },
             )
         }
     }
