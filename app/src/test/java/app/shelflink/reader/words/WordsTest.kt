@@ -25,14 +25,14 @@ class WordsTest {
             asked += address
             val edition = address.substringAfter("//").take(2)
             val titles = Regex("titles=([^&]*)").find(address)?.groupValues?.get(1)
-            val word = titles ?: address.substringAfterLast('/')
-            val file = words["$edition:$word"]
+            val aboutMany = "prop=categories" in address
+            val file = words["$edition:${titles ?: address.substringAfterLast('/')}"].takeIf { !aboutMany }
             return when {
                 file != null -> answer(checkNotNull(WordsTest::class.java.getResourceAsStream("/words/$file")).readBytes())
-                titles == null -> HttpResponse(url, 404, "{}".toByteArray())
+                !aboutMany && titles == null -> HttpResponse(url, 404, "{}".toByteArray())
                 else -> answer(
-                    titles.split('|').joinToString(",", """{"query":{"pages":[""", "]}}") {
-                        """{"title":"$it"${if ("$edition:$it" in words) "" else ""","missing":true"""}}"""
+                    titles.orEmpty().split('|').joinToString(",", """{"query":{"pages":[""", "]}}") {
+                        """{"title":"$it"${if ("$edition:$it" in words) ""","categories":[{}]""" else ""}}"""
                     }.toByteArray()
                 )
             }
@@ -84,6 +84,15 @@ class WordsTest {
     }
 
     @Test
+    fun `a word that only looks the same in another language isn't used`() = runTest {
+        // The page only has an English section, and the book is Turkish.
+        val http = FakeWiktionary("tr:gelde" to "tr-run.json", "tr:gel" to "tr-goz.json")
+        assertEquals("gel", http.find("gelde", "tr", "tr")?.word)
+        // But if there's nothing better, the book may only be wrong about its language.
+        assertEquals("run", FakeWiktionary("tr:run" to "tr-run.json").find("run", "tr", "tr")?.word)
+    }
+
+    @Test
     fun `falls back to the other edition`() = runTest {
         val found = checkNotNull(FakeWiktionary("en:masumiyet" to "en-masumiyet.json").find("Masumiyet", "tr", "tr"))
         assertEquals(listOf("innocence", "state of being innocent"), found.kinds.single().meanings)
@@ -95,6 +104,7 @@ class WordsTest {
         for ((word, stem) in listOf(
             "kitabı" to "kitap", "evlerinde" to "ev", "gidiyordu" to "gitmek", "ağacın" to "ağaç", "çocukluğumdan" to "çocukluk",
             "başlıyor" to "başlamak", "geldi" to "gelmek", "okuyacak" to "okumak", "annesiyle" to "anne",
+            "söyledi" to "söylemek", "görünce" to "görmek", "seyrediyor" to "seyretmek", "gözlerimizden" to "göz",
         )) check(word, stem, "tr")
         for ((word, stem) in listOf("stopped" to "stop", "stories" to "story", "running" to "run", "making" to "make", "houses" to "house")) {
             check(word, stem, "en")

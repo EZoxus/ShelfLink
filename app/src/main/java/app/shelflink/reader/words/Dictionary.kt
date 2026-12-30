@@ -34,7 +34,12 @@ data class WordEntry(
 class Dictionary(private val http: Http) {
 
     /** What one page says: meanings, or only which word this is a form of. */
-    private class Page(val kinds: List<WordKind>, val base: String?)
+    private class Page(
+        val kinds: List<WordKind>,
+        val base: String?,
+        /** Whether it's about a word of the book's language, and not one that only looks the same. */
+        val fits: Boolean,
+    )
 
     /**
      * Returns null if the word isn't in the dictionary. Throws an [IOException] without a connection.
@@ -52,16 +57,19 @@ class Dictionary(private val http: Http) {
         val word = tidyWord(text, from).ifEmpty { return null }
         val small = word.lowercase(localeFor(from))
         // Names and German nouns are only found with their capital letter.
-        for (form in listOf(small, word).distinct()) entry(form, from, edition)?.let { return it }
+        val pages = listOf(small, word).distinct().mapNotNull { form -> load(form, from, edition)?.let { form to it } }
+        pages.firstOrNull { it.second.fits }?.let { (form, page) -> entry(form, page, from, edition)?.let { return it } }
         val stems = wordStems(small, from)
-        if (stems.isEmpty()) return null
-        val known = existing(stems, edition)
-        val stem = stems.firstOrNull { it in known } ?: return null
-        return entry(stem, from, edition)
+        if (stems.isNotEmpty()) {
+            val known = baseWords(stems, checkNotNull(from), edition)
+            val stem = stems.firstOrNull { it in known }
+            if (stem != null) load(stem, from, edition)?.let { entry(stem, it, from, edition) }?.let { return it }
+        }
+        // Books don't always say their language correctly.
+        return pages.firstNotNullOfOrNull { (form, page) -> entry(form, page, from, edition) }
     }
 
-    private suspend fun entry(word: String, from: String?, edition: Edition): WordEntry? {
-        val page = load(word, from, edition) ?: return null
+    private suspend fun entry(word: String, page: Page, from: String?, edition: Edition): WordEntry? {
         // "Rivers" is only "plural of river", so go on to what a river is.
         val base = page.base?.takeIf { it != word }
         val basePage = base?.let { load(it, from, edition) }?.takeIf { it.kinds.isNotEmpty() }
@@ -79,12 +87,19 @@ class Dictionary(private val http: Http) {
         return edition.read(parse(response.body), from)
     }
 
-    private suspend fun existing(words: List<String>, edition: Edition): Set<String> {
-        val url = edition.query().addQueryParameter("titles", words.take(50).joinToString("|")).build()
+    /**
+     * Those of [words] that are words of their own in the language [from]. Asking only whether there's a
+     * page isn't enough: "geld" has one because it's German, and would be found for the Turkish "geldi".
+     */
+    private suspend fun baseWords(words: List<String>, from: String, edition: Edition): Set<String> {
+        val url = edition.query()
+            .addQueryParameter("prop", "categories").addQueryParameter("cllimit", "max")
+            .addQueryParameter("clcategories", edition.baseWords(from) ?: return emptySet())
+            .addQueryParameter("titles", words.take(50).joinToString("|")).build()
         val response = http.get(url.toString())
         if (!response.isSuccess) throw IOException("The dictionary answered ${response.status}")
         val pages = parse(response.body)["query"]?.jsonObject?.get("pages") as? JsonArray ?: return emptySet()
-        return pages.map { it.jsonObject }.filter { "missing" !in it && "invalid" !in it }.mapNotNull { it.text("title") }.toSet()
+        return pages.map { it.jsonObject }.filter { "categories" in it }.mapNotNull { it.text("title") }.toSet()
     }
 
     private fun parse(body: ByteArray): JsonObject = try {
@@ -101,6 +116,8 @@ class Dictionary(private val http: Http) {
             .addQueryParameter("action", "query").addQueryParameter("format", "json").addQueryParameter("formatversion", "2")
         fun page(word: String) = url().addPathSegment("wiki").addPathSegment(word).build().toString()
 
+        /** The category that all words of a language are in, but not their other forms. */
+        abstract fun baseWords(language: String): String?
         abstract fun address(word: String): String
         abstract fun read(json: JsonObject, from: String?): Page?
     }
@@ -108,9 +125,16 @@ class Dictionary(private val http: Http) {
     private object English : Edition("en.wiktionary.org") {
         private val BASE = Regex("form-of-definition-link.*?href=\"/wiki/([^\"#]+)")
 
+        override fun baseWords(language: String) = when (language) {
+            "tr" -> "Category:Turkish lemmas"
+            "en" -> "Category:English lemmas"
+            else -> null
+        }
+
         override fun address(word: String) = url().addPathSegments("api/rest_v1/page/definition").addPathSegment(word).build().toString()
 
         override fun read(json: JsonObject, from: String?): Page? {
+            val fits = from == null || from in json
             val section = (json[from] ?: json["en"] ?: json["tr"] ?: json.values.firstOrNull()) as? JsonArray ?: return null
             var base: String? = null
             val kinds = section.map { it.jsonObject }.map { kind ->
@@ -121,7 +145,7 @@ class Dictionary(private val http: Http) {
                     definitions.filterNot { "form-of-definition" in it }.map { OpdsParser.plainText(it).lines().first() },
                 )
             }.short()
-            return Page(kinds, base?.let { java.net.URLDecoder.decode(it.replace("+", "%2B"), "UTF-8").replace('_', ' ') }.takeIf { kinds.isEmpty() })
+            return Page(kinds, base?.let { java.net.URLDecoder.decode(it.replace("+", "%2B"), "UTF-8").replace('_', ' ') }.takeIf { kinds.isEmpty() }, fits)
         }
     }
 
@@ -135,9 +159,11 @@ class Dictionary(private val http: Http) {
             "Edat", "Ünlem", "Sayı", "Kısaltma", "Deyim", "Atasözü", "Ek", "Ön ek", "Son ek", "Belirleyici",
         )
         private val HEADING = Regex("^(=+)\\s*(.*?)\\s*=+$")
-        private val BASE = Regex("^(.+?) (?:sözcüğünün|kelimesinin|eyleminin|fiilinin) çekimi")
+        private val BASE = Regex("^(.+?) (?:sözcüğünün|kelimesinin|eyleminin|fiilinin) (?:.* )?çekimi")
         // Other words, and sentences that use the word.
         private val NOT_A_MEANING = Regex("^([ \"“].*|(eş|zıt|üst|alt|yan) (anlam|kavram).*|.* — .*|Heceleme.*|IPA.*)$")
+
+        override fun baseWords(language: String) = LANGUAGES[language]?.let { "Kategori:$it sözcükler" }
 
         override fun address(word: String) = query()
             .addQueryParameter("prop", "extracts").addQueryParameter("explaintext", "1").addQueryParameter("redirects", "1")
@@ -162,12 +188,14 @@ class Dictionary(private val http: Http) {
                     lines?.add(line)
                 }
             }
-            val section = sections[LANGUAGES[from]] ?: sections["Türkçe"].takeIf { from == null } ?: sections.values.firstOrNull() ?: return null
+            val name = LANGUAGES[from]
+            val fits = name == null || name in sections
+            val section = sections[name] ?: sections["Türkçe"].takeIf { from == null } ?: sections.values.firstOrNull() ?: return null
             // The first line of each kind only repeats the word itself.
             val said = section.map { kind -> WordKind(kind.name, kind.meanings.drop(1)) }
             val base = said.firstNotNullOfOrNull { kind -> kind.meanings.firstNotNullOfOrNull { BASE.find(it) } }?.groupValues?.get(1)
-            if (base != null && said.all { kind -> kind.meanings.firstOrNull()?.let(BASE::containsMatchIn) != false }) return Page(emptyList(), base)
-            return Page(said.map { kind -> WordKind(kind.name, kind.meanings.filterNot(NOT_A_MEANING::matches).map { it.trim() }) }.short(), null)
+            if (base != null && said.all { kind -> kind.meanings.firstOrNull()?.let(BASE::containsMatchIn) != false }) return Page(emptyList(), base, fits)
+            return Page(said.map { kind -> WordKind(kind.name, kind.meanings.filterNot(NOT_A_MEANING::matches).map { it.trim() }) }.short(), null, fits)
         }
     }
 

@@ -54,6 +54,8 @@ private val OF_VERBS = endings(
     "yIp", "IncA", "yIncA", "An", "yAn", "DIk", "DIğ", "mAlI", "mAk", "Am", "yAm", "Abil", "yAbil", "mAdAn",
     "Im", "m", "In", "n", "k", "Iz", "sIn", "InIz", "nIz", "sInIz", "lAr", "I", "nI", "A", "nA", "DA", "nDA", "DAn", "nDAn",
 )
+/** Endings that nouns don't have. */
+private val ONLY_VERBS = Regex("[ıiuü]yor|aca[kğ]|ece[kğ]|[ıiuü]nc[ae]$|arak$|erek$|m[ıiuü]ş|rken$")
 private const val VOWELS = "aeıioöuü"
 
 private fun turkishStems(word: String): List<String> {
@@ -63,9 +65,16 @@ private fun turkishStems(word: String): List<String> {
         val back = vowel in "aıou"
         val end = if (back) "mak" else "mek"
         // "Başlıyor" lost the last letter of "başla".
-        listOf(stem.hardened() + end, stem + end) + if (stem.last() in VOWELS) emptyList() else listOf(stem + (if (back) "a" else "e") + end)
+        listOf(stem + end) + if (stem.last() in VOWELS) emptyList() else listOf(stem + (if (back) "a" else "e") + end)
     }
-    return (nouns.distinct().take(20) + verbs.distinct().take(30)).filter { it != word }.distinct()
+    // "Gid" comes from "gitmek". For longer words that's rare, and "söyledi" isn't from "söyletmek".
+    val hardVerbs = shorten(word, OF_VERBS).filter { it.last() == 'd' }.sortedBy { it.length }.mapNotNull { stem ->
+        stem.lastOrNull { it in VOWELS }?.let { stem.hardened() + if (it in "aıou") "mak" else "mek" }
+    }
+    val (short, long) = hardVerbs.partition { it.length <= 6 }
+    val allVerbs = (short + verbs).distinct().take(28) + long.take(2)
+    val someNouns = nouns.distinct().take(20)
+    return (if (ONLY_VERBS.containsMatchIn(word)) allVerbs + someNouns else someNouns + allVerbs).filter { it != word }.distinct()
 }
 
 /** The word without one to four endings, longest first. */
