@@ -33,7 +33,12 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest :app:assemblePreview :device-tests:assemblePreview --continue 2>&1 | tee build.log
+          for wait in 60 180 0; do
+            gradle :app:testDebugUnitTest :app:assemblePreview :device-tests:assemblePreview --continue 2>&1 | tee build.log && exit 0
+            # Only a library server that is too busy is worth another try. Anything else is a real failure.
+            grep -qE 'Received status code (429|5[0-9][0-9]) from server' build.log && [ $wait != 0 ] || exit 1
+            sleep $wait
+          done
 
       # Puts the errors on the run's summary page, so nobody has to search the full log.
       - name: Show what went wrong
